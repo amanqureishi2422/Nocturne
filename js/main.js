@@ -282,8 +282,263 @@
     const videoFrame = document.getElementById('video-frame');
     const nativeVideo = document.getElementById('mood-video');
     const videoSource = document.getElementById('video-source');
+    const downloadGate = document.getElementById('video-download-gate');
+    const dlBadge = document.getElementById('video-dl-badge');
+    const dlFilename = document.getElementById('video-dl-filename');
+    const dlStatus = document.getElementById('video-dl-status');
+    const dlProgressWrap = document.getElementById('video-dl-progress-wrap');
+    const dlSize = document.getElementById('video-dl-size');
+    const dlPercent = document.getElementById('video-dl-percent');
+    const dlTrack = document.getElementById('video-dl-track');
+    const dlFill = document.getElementById('video-dl-fill');
+    const dlSpeed = document.getElementById('video-dl-speed');
+    const dlError = document.getElementById('video-dl-error');
+    const dlBtn = document.getElementById('video-dl-btn');
+    const dlPlayBtn = document.getElementById('video-dl-play-btn');
+    const dlCancelBtn = document.getElementById('video-dl-cancel-btn');
+    const dlRemoveBtn = document.getElementById('video-dl-remove-btn');
+    const videoCache = typeof window !== 'undefined' ? window.NocturneVideoCache : null;
+
+    let activeMoodContext = null;
+    let activeObjectUrl = null;
+    let selectionToken = 0;
 
     if (!moodEntry || !moodOptions) return;
+
+    function revokeActiveObjectUrl() {
+      if (activeObjectUrl) {
+        try { URL.revokeObjectURL(activeObjectUrl); } catch (e) {}
+        activeObjectUrl = null;
+      }
+    }
+
+    function resetNativeVideo() {
+      if (nativeVideo) {
+        nativeVideo.pause();
+        nativeVideo.hidden = true;
+      }
+      if (videoSource) {
+        videoSource.setAttribute('src', '');
+      }
+      revokeActiveObjectUrl();
+    }
+
+    function setDownloadUIState(state, info) {
+      if (!downloadGate) return;
+      const fileName = (info && info.fileName) || (activeMoodContext && activeMoodContext.fileName) || 'video.mp4';
+      if (dlFilename) dlFilename.textContent = fileName;
+
+      if (dlError) {
+        dlError.hidden = !(info && info.error);
+        dlError.textContent = (info && info.error) || '';
+      }
+
+      if (state === 'ready-to-download') {
+        if (dlBadge) {
+          dlBadge.textContent = 'OFFLINE VIDEO';
+          dlBadge.classList.remove('is-downloaded');
+        }
+        if (dlStatus) dlStatus.textContent = (info && info.statusText) || 'Download to watch offline.';
+        if (dlProgressWrap) dlProgressWrap.hidden = true;
+        if (dlBtn) {
+          dlBtn.hidden = false;
+          dlBtn.textContent = info && info.retry ? 'Retry Download' : 'Download Video';
+        }
+        if (dlPlayBtn) dlPlayBtn.hidden = true;
+        if (dlCancelBtn) dlCancelBtn.hidden = true;
+        if (dlRemoveBtn) dlRemoveBtn.hidden = true;
+      } else if (state === 'downloading') {
+        if (dlBadge) {
+          dlBadge.textContent = 'DOWNLOADING';
+          dlBadge.classList.remove('is-downloaded');
+        }
+        if (dlStatus) dlStatus.textContent = 'Downloading ' + fileName;
+        if (dlProgressWrap) dlProgressWrap.hidden = false;
+        if (dlBtn) dlBtn.hidden = true;
+        if (dlPlayBtn) dlPlayBtn.hidden = true;
+        if (dlCancelBtn) dlCancelBtn.hidden = false;
+        if (dlRemoveBtn) dlRemoveBtn.hidden = true;
+        updateDownloadProgressUI(info || {});
+      } else if (state === 'unavailable') {
+        if (dlBadge) {
+          dlBadge.textContent = (info && info.badge) || 'UNAVAILABLE';
+          dlBadge.classList.remove('is-downloaded');
+        }
+        if (dlStatus) dlStatus.textContent = (info && info.statusText) || 'Offline saving is unavailable.';
+        if (dlProgressWrap) dlProgressWrap.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
+        if (dlPlayBtn) dlPlayBtn.hidden = true;
+        if (dlCancelBtn) dlCancelBtn.hidden = true;
+        if (dlRemoveBtn) dlRemoveBtn.hidden = true;
+      } else if (state === 'downloaded') {
+        if (dlBadge) {
+          dlBadge.textContent = 'DOWNLOADED';
+          dlBadge.classList.add('is-downloaded');
+        }
+        const sizeLabel = info && info.size && videoCache ? ' · ' + videoCache.formatBytes(info.size) : '';
+        if (dlStatus) dlStatus.textContent = 'Saved on this device' + sizeLabel;
+        if (dlProgressWrap) dlProgressWrap.hidden = true;
+        if (dlBtn) dlBtn.hidden = true;
+        if (dlPlayBtn) dlPlayBtn.hidden = false;
+        if (dlCancelBtn) dlCancelBtn.hidden = true;
+        if (dlRemoveBtn) dlRemoveBtn.hidden = false;
+      }
+    }
+
+    function updateDownloadProgressUI(progress) {
+      if (!videoCache) return;
+      const received = Number(progress.receivedBytes) || 0;
+      const total = Number(progress.totalBytes) || 0;
+      const indeterminate = Boolean(progress.indeterminate) || total <= 0;
+
+      if (dlSize) {
+        dlSize.textContent = total > 0
+          ? videoCache.formatBytes(received) + ' / ' + videoCache.formatBytes(total)
+          : videoCache.formatBytes(received);
+      }
+      if (dlPercent) {
+        dlPercent.textContent = indeterminate ? '' : (progress.percent || 0) + '%';
+      }
+      if (dlTrack) {
+        dlTrack.classList.toggle('is-indeterminate', indeterminate);
+        dlTrack.setAttribute('aria-valuenow', indeterminate ? '0' : String(progress.percent || 0));
+      }
+      if (dlFill) {
+        dlFill.style.width = indeterminate ? '' : (progress.percent || 0) + '%';
+      }
+      if (dlSpeed) {
+        dlSpeed.textContent = 'Speed: ' + videoCache.formatSpeed(progress.speedBytesPerSec || 0);
+      }
+    }
+
+    function startActiveDownload(moodId, moodLabel, videoPath) {
+      if (!videoCache) return;
+      const fileName = videoCache.extractFileName(videoPath);
+      setDownloadUIState('downloading', {
+        fileName: fileName,
+        receivedBytes: 0,
+        totalBytes: 0,
+        percent: 0,
+        speedBytesPerSec: 0,
+        indeterminate: true
+      });
+      setMoodStatusMessage(moodLabel, 'Downloading video for offline playback...');
+
+      videoCache.downloadVideo({
+        id: moodId,
+        videoPath: videoPath,
+        onProgress: (progress) => {
+          if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+          updateDownloadProgressUI(progress);
+        }
+      }).then((verified) => {
+        if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+        setDownloadUIState('downloaded', { fileName: verified.fileName, size: verified.size });
+        setMoodStatusMessage(moodLabel, 'Downloaded and ready for offline playback.');
+      }).catch((err) => {
+        if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+        if (err && err.isCancelled) {
+          setDownloadUIState('ready-to-download', {
+            fileName: fileName,
+            statusText: 'Download cancelled. Tap below to download when ready.'
+          });
+          setMoodStatusMessage(moodLabel, 'Download cancelled.');
+        } else {
+          setDownloadUIState('ready-to-download', {
+            fileName: fileName,
+            retry: true,
+            statusText: 'Download could not be completed.',
+            error: (err && err.message) || 'Download failed. Please try again.'
+          });
+          setMoodStatusMessage(moodLabel, 'Download failed. You can retry below.');
+        }
+      });
+    }
+
+    if (dlBtn) {
+      dlBtn.addEventListener('click', () => {
+        if (!activeMoodContext) return;
+        startActiveDownload(activeMoodContext.moodId, activeMoodContext.moodLabel, activeMoodContext.videoPath);
+      });
+    }
+
+    if (dlCancelBtn) {
+      dlCancelBtn.addEventListener('click', () => {
+        if (!activeMoodContext || !videoCache) return;
+        videoCache.cancelDownload(activeMoodContext.moodId);
+      });
+    }
+
+    if (dlPlayBtn) {
+      dlPlayBtn.addEventListener('click', () => {
+        if (!activeMoodContext || !videoCache || !nativeVideo || !videoSource) return;
+        const ctx = activeMoodContext;
+        videoCache.getPlayableUrl(ctx.moodId, ctx.videoPath).then((playable) => {
+          if (!activeMoodContext || activeMoodContext.moodId !== ctx.moodId) {
+            try { URL.revokeObjectURL(playable.objectUrl); } catch (e) {}
+            return;
+          }
+          revokeActiveObjectUrl();
+          activeObjectUrl = playable.objectUrl;
+          videoSource.setAttribute('src', activeObjectUrl);
+          nativeVideo.load();
+          if (downloadGate) downloadGate.hidden = true;
+          nativeVideo.hidden = false;
+          setMoodStatusMessage(ctx.moodLabel, 'Playing from local storage.');
+
+          const playPromise = nativeVideo.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              if (err && err.name === 'NotAllowedError') {
+                setMoodStatusMessage(ctx.moodLabel, 'Tap play to begin.');
+              }
+            });
+          }
+        }).catch((err) => {
+          resetNativeVideo();
+          if (downloadGate) downloadGate.hidden = false;
+          setDownloadUIState('ready-to-download', {
+            fileName: ctx.fileName,
+            retry: true,
+            statusText: 'Saved video was unavailable.',
+            error: (err && err.message) || 'Please download the video again.'
+          });
+          setMoodStatusMessage(ctx.moodLabel, 'Please download the video again.');
+        });
+      });
+    }
+
+    if (dlRemoveBtn) {
+      dlRemoveBtn.addEventListener('click', () => {
+        if (!activeMoodContext || !videoCache) return;
+        const ctx = activeMoodContext;
+        resetNativeVideo();
+        videoCache.removeVideo(ctx.moodId, ctx.videoPath).then(() => {
+          if (!activeMoodContext || activeMoodContext.moodId !== ctx.moodId) return;
+          if (downloadGate) downloadGate.hidden = false;
+          setDownloadUIState('ready-to-download', {
+            fileName: ctx.fileName,
+            statusText: 'Download to watch offline.'
+          });
+          setMoodStatusMessage(ctx.moodLabel, 'Removed from offline storage.');
+        });
+      });
+    }
+
+    if (nativeVideo) {
+      nativeVideo.addEventListener('error', () => {
+        if (!activeMoodContext || nativeVideo.hidden) return;
+        const ctx = activeMoodContext;
+        resetNativeVideo();
+        if (downloadGate) downloadGate.hidden = false;
+        setDownloadUIState('ready-to-download', {
+          fileName: ctx.fileName,
+          retry: true,
+          statusText: 'Could not play cached video.',
+          error: 'The saved video could not be played. Please download it again.'
+        });
+      });
+    }
 
     function setMoodStatusMessage(label, statusText) {
       if (!note || !message) return;
@@ -368,35 +623,87 @@
 
           // Check if actual video file is provided
           if (hasPlayableVideo) {
-            const encodedSrc = encodeURI(moodData.videoPath);
-            const currentSrc = videoSource.getAttribute('src') || '';
+            const token = ++selectionToken;
+            const fileName = videoCache ? videoCache.extractFileName(moodData.videoPath) : 'video.mp4';
+            activeMoodContext = {
+              moodId: moodId,
+              moodLabel: moodLabel,
+              videoPath: moodData.videoPath,
+              fileName: fileName
+            };
 
-            nativeVideo.hidden = false;
+            resetNativeVideo();
             if (placeholderContent) placeholderContent.hidden = true;
+            if (downloadGate) downloadGate.hidden = false;
 
-            if (currentSrc !== encodedSrc) {
-              videoSource.setAttribute('src', encodedSrc);
-              nativeVideo.load();
-            } else if (nativeVideo.ended) {
-              nativeVideo.currentTime = 0;
-            }
+            const supportStatus = videoCache && videoCache.getSupportStatus
+              ? videoCache.getSupportStatus()
+              : { supported: Boolean(videoCache && videoCache.isSupported()), reason: 'unsupported-browser', message: 'Offline storage is unavailable in this browser.' };
 
-            const playPromise = nativeVideo.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch((err) => {
-                if (err && err.name === 'NotAllowedError') {
-                  setMoodStatusMessage(moodLabel, 'Tap play to begin.');
-                } else if (err && err.name !== 'AbortError') {
-                  console.warn('[Nocturne] Video playback could not start:', err);
-                }
+            if (videoCache && supportStatus.supported) {
+              const inProgress = videoCache.getActiveDownload(moodId);
+              if (inProgress) {
+                setDownloadUIState('downloading', inProgress.lastState);
+                setMoodStatusMessage(moodLabel, 'Downloading video for offline playback...');
+                inProgress.listeners.push((progress) => {
+                  if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+                  updateDownloadProgressUI(progress);
+                });
+                inProgress.promise.then((verified) => {
+                  if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+                  setDownloadUIState('downloaded', { fileName: verified.fileName, size: verified.size });
+                  setMoodStatusMessage(moodLabel, 'Downloaded and ready for offline playback.');
+                }).catch((err) => {
+                  if (!activeMoodContext || activeMoodContext.moodId !== moodId) return;
+                  setDownloadUIState('ready-to-download', {
+                    fileName: fileName,
+                    retry: !(err && err.isCancelled),
+                    error: (err && err.isCancelled) ? '' : (err && err.message)
+                  });
+                });
+              } else {
+                setDownloadUIState('ready-to-download', {
+                  fileName: fileName,
+                  statusText: 'Checking offline availability...'
+                });
+                videoCache.verifyVideo(moodId, moodData.videoPath).then((status) => {
+                  if (token !== selectionToken || !activeMoodContext || activeMoodContext.moodId !== moodId) return;
+                  if (status.downloaded) {
+                    setDownloadUIState('downloaded', { fileName: status.fileName, size: status.size });
+                    setMoodStatusMessage(moodLabel, 'Downloaded and ready for offline playback.');
+                  } else {
+                    setDownloadUIState('ready-to-download', {
+                      fileName: status.fileName,
+                      statusText: status.reason === 'corrupted'
+                        ? 'Previous download was incomplete. Please download again.'
+                        : 'Download to watch offline.'
+                    });
+                    setMoodStatusMessage(moodLabel, 'Download this video to watch offline.');
+                  }
+                });
+              }
+            } else if (supportStatus.reason === 'insecure-context') {
+              setDownloadUIState('unavailable', {
+                fileName: fileName,
+                badge: 'HTTPS REQUIRED',
+                statusText: 'Offline saving is blocked over insecure HTTP.',
+                error: supportStatus.message
               });
+              setMoodStatusMessage(moodLabel, 'HTTPS is required for offline video saving.');
+            } else {
+              setDownloadUIState('unavailable', {
+                fileName: fileName,
+                badge: 'UNAVAILABLE',
+                statusText: 'Offline storage is unavailable.',
+                error: supportStatus.message || 'Offline storage is not supported in this browser.'
+              });
+              setMoodStatusMessage(moodLabel, 'Offline storage is unavailable in this browser.');
             }
           } else {
             // Keep central play indicator present but non-functional inside the exact same frame
-            if (nativeVideo) {
-              nativeVideo.pause();
-              nativeVideo.hidden = true;
-            }
+            activeMoodContext = null;
+            resetNativeVideo();
+            if (downloadGate) downloadGate.hidden = true;
             if (placeholderContent) placeholderContent.hidden = false;
           }
 
@@ -709,8 +1016,17 @@
   /**
    * Boot the application once DOM is ready
    */
+  function registerServiceWorker() {
+    if (typeof window !== 'undefined' && window.isSecureContext === false) return;
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+      console.warn('[Nocturne] Service worker registration failed:', err);
+    });
+  }
+
   function init() {
     initMotionPreference();
+    registerServiceWorker();
     initAuthGate();
     initLanding();
     initMoodSection();

@@ -5,9 +5,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#171012" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description"
     content="Nocturne — A private, personalized space created for someone special — Midnight Romance theme." />
   <title>Nocturne — For Sadaf</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png" />
 
   <!-- Modern Typography Preconnect & Font Stylesheets -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -279,6 +283,49 @@
                   <h4 class="placeholder-heading" id="placeholder-heading">Your peaceful space</h4>
                   <p class="placeholder-text" id="placeholder-text">
                     A little moment to pause, breathe and reconnect.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Download-First Offline Video Gate -->
+              <div class="video-download-gate" id="video-download-gate" hidden>
+                <div class="video-dl-card">
+                  <span class="video-dl-badge" id="video-dl-badge">OFFLINE VIDEO</span>
+                  <h4 class="video-dl-filename" id="video-dl-filename"></h4>
+                  <p class="video-dl-status" id="video-dl-status" aria-live="polite"></p>
+
+                  <div class="video-dl-progress-wrap" id="video-dl-progress-wrap" hidden>
+                    <div class="video-dl-metrics">
+                      <span id="video-dl-size">0 MB</span>
+                      <span id="video-dl-percent">0%</span>
+                    </div>
+                    <div class="video-dl-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                      aria-valuenow="0" id="video-dl-track">
+                      <div class="video-dl-fill" id="video-dl-fill"></div>
+                    </div>
+                    <div class="video-dl-speed" id="video-dl-speed">Speed: 0.0 MB/s</div>
+                  </div>
+
+                  <p class="video-dl-error" id="video-dl-error" role="alert" hidden></p>
+
+                  <div class="video-dl-actions">
+                    <button class="video-dl-btn video-dl-btn-primary" id="video-dl-btn" type="button" hidden>
+                      Download Video
+                    </button>
+                    <button class="video-dl-btn video-dl-btn-primary" id="video-dl-play-btn" type="button" hidden>
+                      Play Now
+                    </button>
+                    <button class="video-dl-btn video-dl-btn-ghost" id="video-dl-cancel-btn" type="button" hidden>
+                      Cancel
+                    </button>
+                    <button class="video-dl-btn video-dl-btn-subtle" id="video-dl-remove-btn" type="button" hidden>
+                      Remove
+                    </button>
+                  </div>
+
+                  <p class="video-dl-note">
+                    Saved on this device for offline playback. Clearing site data or uninstalling the app may remove
+                    downloaded videos.
                   </p>
                 </div>
               </div>
@@ -889,6 +936,7 @@
   <script src="js/tasbeeh.js"></script>
   <script src="js/supplications.js"></script>
   <script src="js/harf-e-dil.js"></script>
+  <script src="js/video-cache.js"></script>
   <script src="js/main.js"></script>
 </body>
 
