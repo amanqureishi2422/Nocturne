@@ -1,0 +1,639 @@
+/* ==========================================================================
+   NOCTURNE — Bonus / Tasbeeh Section
+   Midnight Romance palette · water-droplet digital tasbeeh
+   ========================================================================== */
+
+/* ── Section ─────────────────────────────────────────────────────────────── */
+#bonus {
+  display: flex;
+  flex-direction: column;
+}
+
+.bonus-panel {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(33, 22, 25, 0.85) 0%, rgba(23, 16, 18, 0.92) 100%);
+  padding: 36px 28px 44px;
+}
+
+.bonus-panel[hidden],
+.bonus-screen[hidden],
+.bonus-intro[hidden],
+.bonus-option-btn[hidden],
+#bonus-intro[hidden],
+#bonus-select[hidden],
+#bonus-tasbeeh[hidden],
+.tasbeeh-virtue[hidden],
+.tasbeeh-source[hidden],
+.tasbeeh-complete[hidden],
+.tasbeeh-reset-btn[hidden],
+.tasbeeh-reset-confirm[hidden] {
+  display: none !important;
+}
+
+/* ── Shared screen ───────────────────────────────────────────────────────── */
+.bonus-screen {
+  animation: bonusFadeIn 0.7s ease both;
+}
+
+/* Intro screen */
+.bonus-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 16px;
+}
+
+.bonus-note {
+  width: 100%;
+  max-width: 560px;
+  text-align: left;
+  margin: 0 0 26px;
+}
+
+.bonus-intro-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.bonus-start-btn {
+  display: inline-block;
+  padding: 11px 36px;
+  border: 1px solid var(--gold-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--amber-light);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.bonus-start-btn:hover,
+.bonus-start-btn:focus-visible {
+  background: rgba(198, 161, 132, 0.08);
+  border-color: rgba(198, 161, 132, 0.7);
+  color: var(--ivory);
+  outline: none;
+}
+
+/* Selection screen gets its own padding & alignment */
+#bonus-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 16px;
+}
+
+@keyframes bonusFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Selection Screen ────────────────────────────────────────────────────── */
+.bonus-select-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin: 0 0 28px;
+}
+
+.bonus-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.bonus-entry {
+  width: 100%;
+}
+
+.bonus-option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ivory);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.bonus-option-index {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  opacity: 0.78;
+  flex-shrink: 0;
+  padding-top: 3px;
+}
+
+.bonus-option-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bonus-option-phrase {
+  font-family: var(--serif);
+  font-size: clamp(15px, 2.2vw, 18px);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ivory);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.bonus-option-sub {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bonus-option-btn:hover,
+.bonus-option-btn:focus-visible {
+  background: rgba(100, 39, 56, 0.14);
+  border-color: var(--gold-border);
+  color: var(--amber-light);
+  outline: none;
+}
+
+.bonus-option-btn.is-active {
+  background: rgba(100, 39, 56, 0.22);
+  border-color: var(--gold-border);
+  color: var(--amber-light);
+}
+
+/* ── Tasbeeh Screen (in-place inside selected entry) ─────────────────────── */
+#bonus-tasbeeh {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 20px 22px 32px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  scroll-margin-top: 95px;
+}
+
+/* Top bar */
+.tasbeeh-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 36px;
+}
+
+.tasbeeh-back-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted-dim);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.25s ease;
+}
+
+.tasbeeh-back-btn:hover,
+.tasbeeh-back-btn:focus-visible {
+  color: var(--ivory);
+  outline: none;
+}
+
+.tasbeeh-mute-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: var(--muted-dim);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 6px 8px;
+  line-height: 1;
+  transition: color 0.25s ease;
+  border-radius: 2px;
+}
+
+.tasbeeh-mute-btn:hover,
+.tasbeeh-mute-btn:focus-visible {
+  color: var(--ivory);
+  outline: none;
+}
+
+/* Strikethrough overlay when muted */
+.tasbeeh-mute-btn.is-muted::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5px;
+  height: 100%;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(40deg);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Phrase block */
+.tasbeeh-phrase-block {
+  text-align: center;
+  margin-bottom: 38px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.tasbeeh-phrase {
+  font-family: var(--serif);
+  font-size: clamp(19px, 3.6vw, 27px);
+  font-weight: normal;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ivory);
+  margin: 0 0 14px;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.tasbeeh-meaning {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0 auto;
+  max-width: 480px;
+  text-align: center;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.tasbeeh-virtue {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(198, 161, 132, 0.85);
+  margin: 12px auto 0;
+  max-width: 460px;
+  text-align: center;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.tasbeeh-source {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted-dim);
+  margin: 10px auto 0;
+  max-width: 440px;
+  text-align: center;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* ── Water Droplet Interaction ───────────────────────────────────────────── */
+.tasbeeh-drop-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 160px;
+  height: 180px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  margin-bottom: 28px;
+}
+
+.tasbeeh-drop-area:focus-visible {
+  outline: 1px solid var(--gold-border);
+  border-radius: 4px;
+}
+
+/* Container that holds droplet + surface */
+.drop-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ── The Droplet ─────────────────────────────────────────────────────────── */
+.droplet {
+  position: absolute;
+  bottom: 118px;    /* resting position (above the surface) */
+  left: 50%;
+  transform: translateX(-50%) scaleX(1) scaleY(1);
+  width: 26px;
+  height: 36px;
+  /* Teardrop shape: wider at bottom, pointed at top */
+  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+  background: linear-gradient(
+    160deg,
+    rgba(220, 190, 160, 0.90) 0%,
+    rgba(198, 154, 117, 0.75) 50%,
+    rgba(160, 100, 80, 0.60)  100%
+  );
+  box-shadow:
+    inset -3px -5px 9px rgba(0, 0, 0, 0.18),
+    inset 2px 3px 5px rgba(255, 240, 220, 0.25),
+    0 3px 10px rgba(0, 0, 0, 0.22);
+  opacity: 0.88;
+}
+
+/* Fall keyframe — linear so setTimeout(648) aligns perfectly with the 48% mark */
+@keyframes dropFall {
+  /* Start: droplet at rest */
+  0% {
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0.88;
+    bottom: 118px;
+  }
+  /* Approaching surface — still round */
+  44% {
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0.92;
+    bottom: 28px;
+  }
+  /* IMPACT at 48% (= 648 ms) — squish on contact */
+  48% {
+    transform: translateX(-50%) scaleX(2.0) scaleY(0.25);
+    opacity: 1;
+    bottom: 22px;
+  }
+  /* Rebound — small bounce */
+  58% {
+    transform: translateX(-50%) scaleX(0.7) scaleY(0.6);
+    opacity: 0.6;
+    bottom: 30px;
+  }
+  /* Dissolving */
+  72% {
+    transform: translateX(-50%) scaleX(0.3) scaleY(0.2);
+    opacity: 0;
+    bottom: 34px;
+  }
+  /* Jump back to top (invisible) */
+  85% {
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0;
+    bottom: 118px;
+  }
+  /* Reform */
+  100% {
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0;
+    bottom: 118px;
+  }
+}
+
+.droplet.drop-fall {
+  animation: dropFall 1350ms linear forwards;
+}
+
+/* ── Water Surface ───────────────────────────────────────────────────────── */
+.drop-surface {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(198, 161, 132, 0.30) 20%,
+    rgba(198, 161, 132, 0.45) 50%,
+    rgba(198, 161, 132, 0.30) 80%,
+    transparent 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Ripple ──────────────────────────────────────────────────────────────── */
+.drop-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 32px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(198, 161, 132, 0.45);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes rippleSpread {
+  0%   { transform: translate(-50%, -50%) scale(0);   opacity: 0.65; }
+  100% { transform: translate(-50%, -50%) scale(4.5); opacity: 0;    }
+}
+
+.drop-ripple.ripple-spread {
+  animation: rippleSpread 680ms ease-out forwards;
+}
+
+/* Tap hint */
+.drop-tap-hint {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── Counter ─────────────────────────────────────────────────────────────── */
+.tasbeeh-counter-wrap {
+  margin-bottom: 20px;
+}
+
+.tasbeeh-count {
+  font-family: var(--serif);
+  font-size: clamp(28px, 5vw, 38px);
+  color: var(--ivory);
+  letter-spacing: 0.04em;
+  font-weight: normal;
+}
+
+/* ── Completion ──────────────────────────────────────────────────────────── */
+.tasbeeh-complete {
+  margin-bottom: 20px;
+  animation: bonusFadeIn 0.8s ease both;
+}
+
+.tasbeeh-complete-text {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+.tasbeeh-reset-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.tasbeeh-reset-btn {
+  background: transparent;
+  border: none;
+  color: rgba(139, 119, 122, 0.5);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.25s ease;
+}
+
+.tasbeeh-reset-btn:hover,
+.tasbeeh-reset-btn:focus-visible {
+  color: var(--muted);
+  outline: none;
+}
+
+.tasbeeh-reset-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  animation: bonusFadeIn 0.3s ease both;
+}
+
+.tasbeeh-confirm-yes,
+.tasbeeh-confirm-no {
+  background: transparent;
+  border: none;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  padding: 4px 0;
+}
+
+.tasbeeh-confirm-yes {
+  color: var(--muted);
+  border-bottom: 1px solid rgba(185, 166, 164, 0.3);
+}
+
+.tasbeeh-confirm-yes:hover { color: var(--ivory); }
+
+.tasbeeh-confirm-no {
+  color: rgba(139, 119, 122, 0.45);
+}
+
+.tasbeeh-confirm-no:hover { color: var(--muted-dim); }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .bonus-options {
+    max-width: 100%;
+  }
+
+  #bonus-tasbeeh {
+    padding: 18px 16px 40px;
+  }
+
+  .tasbeeh-phrase-block {
+    margin-bottom: 32px;
+  }
+
+  .tasbeeh-meaning {
+    font-size: 12px;
+    max-width: 300px;
+  }
+
+  .tasbeeh-drop-area {
+    width: 140px;
+    height: 160px;
+  }
+}
+
+/* ── Mobile nav overflow (7 items) ──────────────────────────────────────── */
+@media (max-width: 800px) {
+  .mobile-nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .mobile-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-nav a {
+    flex-shrink: 0;
+    min-width: 56px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonus-screen,
+  .tasbeeh-complete,
+  .tasbeeh-reset-confirm {
+    animation: none;
+  }
+
+  .droplet.drop-fall {
+    animation-duration: 0.01ms !important;
+  }
+
+  .drop-ripple.ripple-spread {
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,288 @@
+/* ==========================================================================
+   NOCTURNE — Harf-e-Dil (حرفِ دل) Section
+   Midnight Romance palette · intimate RTL Urdu poetry & shayari presentation
+   ========================================================================== */
+
+#harf-e-dil {
+  display: flex;
+  flex-direction: column;
+}
+
+.harf-urdu-mark {
+  display: inline-block;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', var(--serif);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--amber-light);
+  margin-left: 6px;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.harf-panel {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(33, 22, 25, 0.88) 0%, rgba(23, 16, 18, 0.94) 100%);
+  padding: clamp(26px, 4vw, 40px) clamp(18px, 4vw, 36px);
+  animation: harfFadeIn 0.6s ease both;
+}
+
+.harf-panel[hidden],
+.harf-view[hidden],
+.harf-item[hidden],
+.harf-detail-title[hidden],
+.harf-detail-divider[hidden],
+.harf-detail-poet[hidden],
+.harf-list-hint[hidden] {
+  display: none !important;
+}
+
+@keyframes harfFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── List View ───────────────────────────────────────────────────────────── */
+.harf-list-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin: 0 0 20px;
+}
+
+.harf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.harf-entry {
+  width: 100%;
+}
+
+.harf-empty-note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted-dim);
+  text-align: center;
+  padding: 22px 12px;
+  margin: 0;
+}
+
+.harf-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px 22px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.harf-item:hover,
+.harf-item:focus-visible {
+  background: rgba(100, 39, 56, 0.16);
+  border-color: var(--gold-border);
+  outline: none;
+}
+
+.harf-item.is-active {
+  background: rgba(100, 39, 56, 0.22);
+  border-color: var(--gold-border);
+}
+
+.harf-item-index {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.harf-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.harf-item-title {
+  font-family: var(--serif);
+  font-size: clamp(16px, 2.2vw, 19px);
+  color: var(--ivory);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.harf-item-sub {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted-dim);
+}
+
+.harf-item-arrow {
+  font-size: 15px;
+  color: var(--amber-light);
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.harf-item:hover .harf-item-arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+/* ── Reading / Detail View (in-place inside selected entry) ──────────────── */
+.harf-detail-view {
+  animation: harfFadeIn 0.55s ease both;
+  padding: 20px 22px 28px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  scroll-margin-top: 95px;
+}
+
+.harf-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 26px;
+}
+
+.harf-back-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted-dim);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: color 0.25s ease;
+}
+
+.harf-back-btn:hover,
+.harf-back-btn:focus-visible {
+  color: var(--ivory);
+  outline: none;
+}
+
+.harf-detail-title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.8vw, 26px);
+  font-weight: normal;
+  font-style: italic;
+  color: var(--amber-light);
+  text-align: center;
+  margin: 0 auto 18px;
+  max-width: 540px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.harf-poetry-stage {
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px) clamp(16px, 3.2vw, 32px);
+  background: radial-gradient(ellipse at center, rgba(100, 39, 56, 0.12) 0%, transparent 72%);
+  border-top: 1px solid rgba(198, 161, 132, 0.16);
+}
+
+.harf-detail-poetry {
+  font-family: var(--serif), 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  text-align: center;
+  font-size: clamp(17.5px, 2.2vw, 21px);
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: var(--ivory);
+  margin: 0 auto;
+  max-width: 540px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.harf-verse-line {
+  margin: 0 0 0.78em;
+  unicode-bidi: plaintext;
+}
+
+.harf-verse-line:last-child {
+  margin-bottom: 0;
+}
+
+.harf-stanza-gap {
+  height: 0.85em;
+}
+
+.harf-detail-divider {
+  width: 44px;
+  height: 1px;
+  background: rgba(198, 161, 132, 0.28);
+  margin: 10px auto 18px;
+}
+
+.harf-detail-poet {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 auto;
+  max-width: 460px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .harf-panel {
+    padding: 22px 14px 28px;
+  }
+
+  .harf-detail-view {
+    padding: 18px 14px 24px;
+  }
+
+  .harf-item {
+    padding: 15px 16px;
+    gap: 14px;
+  }
+
+  .harf-poetry-stage {
+    padding: 20px 10px 14px;
+  }
+
+  .harf-detail-poetry {
+    font-size: clamp(16.5px, 4.3vw, 19.5px);
+    line-height: 1.7;
+  }
+
+  .harf-verse-line {
+    margin-bottom: 0.72em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harf-panel,
+  .harf-detail-view {
+    animation: none;
+  }
+}

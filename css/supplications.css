@@ -1,0 +1,465 @@
+/* ==========================================================================
+   NOCTURNE — Supplications Section
+   Midnight Romance palette · seamless dua artwork & translation presentation
+   ========================================================================== */
+
+#supplications {
+  display: flex;
+  flex-direction: column;
+}
+
+.supplications-panel {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(33, 22, 25, 0.88) 0%, rgba(23, 16, 18, 0.94) 100%);
+  padding: clamp(26px, 4vw, 40px) clamp(18px, 4vw, 36px);
+  animation: supFadeIn 0.6s ease both;
+}
+
+.supplications-panel[hidden],
+.supplications-view[hidden],
+.supplications-intro[hidden],
+.supplication-item[hidden],
+.supplication-artwork-wrap[hidden],
+.supplication-text-wrap[hidden],
+.supplication-detail-meta[hidden],
+.supplication-detail-source[hidden],
+.supplication-detail-note[hidden] {
+  display: none !important;
+}
+
+@keyframes supFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Intro Notice Screen ─────────────────────────────────────────────────── */
+.supplications-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: supFadeIn 0.6s ease both;
+}
+
+.supplications-intro .supplications-note {
+  width: 100%;
+  margin: 0 0 26px;
+}
+
+.supplications-intro-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.supplications-start-btn {
+  display: inline-block;
+  padding: 11px 36px;
+  border: 1px solid var(--gold-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--amber-light);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.supplications-start-btn:hover,
+.supplications-start-btn:focus-visible {
+  background: rgba(198, 161, 132, 0.08);
+  border-color: rgba(198, 161, 132, 0.7);
+  color: var(--ivory);
+  outline: none;
+}
+
+/* ── List View ───────────────────────────────────────────────────────────── */
+.supplications-note {
+  margin: 0 0 26px;
+  padding: 18px 20px;
+  background: rgba(23, 16, 18, 0.45);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.supplications-note-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--amber-light);
+  margin: 0 0 8px;
+}
+
+.supplications-note-body {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.supplications-note-sub {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin: 0 0 8px;
+}
+
+.supplications-note-list {
+  margin: 0 0 12px;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+}
+
+.supplications-note-list strong {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+.supplications-note-foot {
+  margin: 0;
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--muted-dim);
+}
+
+.supplications-list-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin: 0 0 20px;
+}
+
+.supplications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.supplication-entry {
+  width: 100%;
+}
+
+.supplication-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px 22px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+
+.supplication-item:hover,
+.supplication-item:focus-visible {
+  background: rgba(100, 39, 56, 0.16);
+  border-color: var(--gold-border);
+  outline: none;
+}
+
+.supplication-item.is-active {
+  background: rgba(100, 39, 56, 0.22);
+  border-color: var(--gold-border);
+}
+
+.supplication-item-index {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.supplication-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.supplication-item-title {
+  font-family: var(--serif);
+  font-size: clamp(16px, 2.2vw, 19px);
+  color: var(--ivory);
+  line-height: 1.35;
+}
+
+.supplication-item-ref {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted-dim);
+}
+
+.supplication-item-arrow {
+  font-size: 15px;
+  color: var(--amber-light);
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.supplication-item:hover .supplication-item-arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+/* ── Detail View (in-place inside selected entry) ────────────────────────── */
+.supplication-detail-view {
+  animation: supFadeIn 0.55s ease both;
+  padding: 20px 22px 28px;
+  background: rgba(23, 16, 18, 0.55);
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  scroll-margin-top: 95px;
+}
+
+.supplication-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.supplication-back-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted-dim);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: color 0.25s ease;
+}
+
+.supplication-back-btn:hover,
+.supplication-back-btn:focus-visible {
+  color: var(--ivory);
+  outline: none;
+}
+
+.supplication-detail-head {
+  text-align: center;
+  margin: 0 auto 28px;
+  max-width: 560px;
+}
+
+.supplication-detail-ref {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0 0 10px;
+}
+
+.supplication-detail-title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: normal;
+  color: var(--ivory);
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* Seamless PNG Integration — blends dark image background into Midnight Romance surface */
+.supplication-artwork-wrap {
+  position: relative;
+  width: 100%;
+  padding: clamp(22px, 3.8vw, 40px) clamp(8px, 2.5vw, 24px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.supplication-artwork {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  mix-blend-mode: screen;
+  filter: contrast(1.18) brightness(1.04);
+  user-select: none;
+}
+
+/* Text-based Supplication — Transliteration as primary visual focus */
+.supplication-text-wrap {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(18px, 3.2vw, 32px) clamp(10px, 2.5vw, 24px) clamp(14px, 2.4vw, 22px);
+  text-align: center;
+}
+
+.supplication-detail-transliteration {
+  font-family: var(--serif);
+  font-size: clamp(18.5px, 2.5vw, 23px);
+  font-weight: normal;
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: var(--ivory);
+  margin: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.supplication-divider {
+  width: 44px;
+  height: 1px;
+  background: rgba(198, 161, 132, 0.28);
+  margin: 8px auto 24px;
+}
+
+.supplication-detail-translation {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(14.5px, 1.9vw, 17px);
+  line-height: 1.8;
+  color: var(--muted);
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 12px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.supplication-detail-meta {
+  max-width: 520px;
+  margin: 24px auto 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.supplication-detail-source {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted-dim);
+  margin: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.supplication-detail-note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(198, 161, 132, 0.78);
+  margin: 2px auto 0;
+  max-width: 460px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  /* Widen #supplications container on mobile while keeping header & entry card aligned with other sections */
+  #supplications {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  #supplications .section-head,
+  #supplications #supplications-entry-card {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .supplications-panel {
+    width: 100%;
+    padding: 20px 6px 28px;
+    overflow: hidden;
+  }
+
+  .supplications-note,
+  .supplications-list-hint,
+  .supplications-list,
+  .supplication-topbar,
+  .supplication-detail-head,
+  .supplication-text-wrap,
+  .supplication-detail-translation,
+  .supplication-detail-meta {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .supplication-text-wrap {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  .supplication-detail-transliteration {
+    font-size: clamp(17.5px, 4.7vw, 20px);
+    line-height: 1.72;
+  }
+
+  .supplication-detail-view {
+    padding: 18px 8px 24px;
+  }
+
+  .supplication-item {
+    padding: 15px 16px;
+    gap: 14px;
+  }
+
+  /* Contained & centered inside the widened card without overflowing card or viewport */
+  .supplication-artwork-wrap {
+    width: 100%;
+    margin: 0;
+    padding: 18px 2px;
+  }
+
+  .supplication-artwork {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    transform: none;
+  }
+
+  .supplication-detail-translation {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supplications-panel,
+  .supplication-detail-view {
+    animation: none;
+  }
+}

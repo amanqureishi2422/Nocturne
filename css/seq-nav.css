@@ -1,0 +1,69 @@
+/* ==========================================================================
+   NOCTURNE — Shared Sequential Detail Navigation (Previous / Next)
+   ========================================================================== */
+
+.seq-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin: 28px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.seq-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease, opacity 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seq-nav-btn:hover:not(:disabled),
+.seq-nav-btn:focus-visible:not(:disabled) {
+  color: var(--ivory);
+  outline: none;
+}
+
+.seq-nav-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+  pointer-events: none;
+}
+
+.seq-nav-counter {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted-dim);
+  white-space: nowrap;
+  user-select: none;
+}
+
+@media (max-width: 800px) {
+  .seq-nav {
+    margin-top: 24px;
+    padding-top: 14px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .seq-nav-btn {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+}

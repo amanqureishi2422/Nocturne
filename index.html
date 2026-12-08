@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171012" />
+  <meta name="description"
+    content="Nocturne — A private, personalized space created for someone special — Midnight Romance theme." />
+  <title>Nocturne — For Sadaf</title>
+
+  <!-- Modern Typography Preconnect & Font Stylesheets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Themed Favicon -->
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+
+  <!-- Core Midnight Romance Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/meditation.css" />
+  <link rel="stylesheet" href="css/tasbeeh.css" />
+  <link rel="stylesheet" href="css/supplications.css" />
+  <link rel="stylesheet" href="css/harf-e-dil.css" />
+</head>
+
+<body>
+
+  <!-- =========================================================================
+       0. AUTHENTICATION / ENTRY GATE — Private Midnight Romance Entrance
+       ========================================================================= -->
+  <section id="auth-gate" aria-label="Private entrance">
+    <div class="auth-ambient" aria-hidden="true"></div>
+    <div class="auth-stage">
+      <div class="auth-crest" aria-hidden="true">
+        <span class="auth-crest-ring"></span>
+        <span class="auth-crest-core"></span>
+      </div>
+
+      <div class="auth-kicker">Just For You</div>
+      <h1 class="auth-headline">You know <em>my style.</em></h1>
+      <p class="auth-subtitle">Check the pinned message, Time is the code.</p>
+
+      <form class="auth-form" id="auth-form" novalidate>
+        <div class="auth-field">
+          <label class="sr-only" for="auth-input">Password</label>
+          <input class="auth-input" id="auth-input" type="password" inputmode="numeric" autocomplete="off"
+            placeholder="••••" aria-describedby="auth-error auth-hint" />
+        </div>
+        <button class="auth-submit" id="auth-submit" type="submit">
+          <span>Unlock</span>
+          <span class="enter-arrow" aria-hidden="true">↗</span>
+        </button>
+      </form>
+
+      <div class="auth-feedback" aria-live="polite">
+        <p class="auth-error" id="auth-error" role="status" hidden></p>
+        <p class="auth-hint" id="auth-hint" hidden>Try using the 24-hour format.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       1. LANDING PAGE — Editorial Midnight Romance Entrance
+       ========================================================================= -->
+  <section id="landing" aria-label="Welcome" hidden aria-hidden="true">
+    <header class="landing-top">
+      <a class="landing-mark" href="#landing" aria-label="For Sadaf">
+        <span class="landing-mark-symbol" aria-hidden="true"></span>
+        <span>For Loml.</span>
+      </a>
+      <div class="landing-top-note">A private little world</div>
+    </header>
+
+    <main class="landing-main">
+      <div class="landing-copy">
+        <div class="landing-kicker">A little something I put together.</div>
+        <h1 class="landing-headline">
+          <span>A little space,</span>
+          <span class="landing-italic">just for you.</span>
+        </h1>
+        <p class="landing-subtitle">Come in, make yourself at home.</p>
+        <button class="landing-enter" id="landing-enter" type="button" aria-label="Step inside to your private space">
+          <span>Step inside</span>
+          <span class="enter-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+
+      <div class="landing-visual" aria-hidden="true">
+        <div class="eclipse-stage">
+          <div class="eclipse-halo"></div>
+          <div class="eclipse-disc"></div>
+          <div class="eclipse-orbit"></div>
+          <div class="eclipse-crosshair"></div>
+          <div class="eclipse-index">A MOMENT TO YOURSELF</div>
+          <div class="eclipse-caption">
+            A place to return to
+            <strong>Whenever you need</strong>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="landing-bottom">
+      <div class="landing-mobile-note">
+        <span class="note-mark" aria-hidden="true">↗</span>
+        <span class="landing-mobile-note-text">You can visit this little space from your phone, too.</span>
+      </div>
+      <div class="landing-bottom-right">A little corner of calm · 01</div>
+    </footer>
+
+    <div class="landing-notice" id="landing-notice" role="status" aria-live="polite" hidden>
+      <p class="landing-notice-text">
+        Make sure you have your earbuds on for the best experience, and a stable internet connection.
+      </p>
+      <button class="landing-notice-btn" id="landing-notice-dismiss" type="button">Got it</button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       2. DASHBOARD / MAIN SITE
+       ========================================================================= -->
+  <div class="site" id="home">
+    <!-- Sticky Desktop Header -->
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Return to top of page">For Loml<span>.</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#feel">Your mood</a>
+        <a href="#songs">My songs</a>
+        <a href="#voice">Voice notes</a>
+        <a href="#sleep">Can't sleep?</a>
+        <a href="#meditation">Meditation</a>
+        <a href="#bonus">Bonus</a>
+        <a href="#supplications">Supplications</a>
+        <a href="#harf-e-dil">Harf-e-Dil</a>
+      </nav>
+      <span class="eyebrow">A LITTLE PLACE OF PEACE</span>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="hero section-anchor" id="hero" aria-label="Welcome message">
+        <div class="hero-copy">
+          <div class="eyebrow">A little corner of the world</div>
+          <h1>For the days you need a little <em>peace.</em></h1>
+          <p>A place to pause, listen, and find something gentle waiting for you. Choose what feels right for you today.
+          </p>
+          <button class="primary-btn" type="button"
+            onclick="document.querySelector('#feel').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})">
+            Find what you need <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="hero-art" aria-label="Abstract warm cinematic burgundy artwork" role="img">
+          <div class="art-orb"></div>
+          <div class="art-caption">
+            <span>Whenever you need it</span>
+            <strong>A moment just for you</strong>
+            <small>Take your time. You're here.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mood Selection System & Future Video Area -->
+      <section class="section mood-section section-anchor" id="feel" aria-label="Explore your mood">
+        <button class="mood-entry" id="mood-entry" type="button" aria-expanded="false" aria-controls="mood-options">
+          <span class="mood-entry-icon" aria-hidden="true">☾</span>
+          <span class="mood-entry-copy">
+            <span class="eyebrow">A moment for you</span>
+            <strong>What do you feel right now?</strong>
+            <small>Whatever is on your heart, start here. We'll find a quiet moment for it.</small>
+          </span>
+          <span class="mood-entry-action">
+            <span id="mood-entry-label">EXPLORE YOUR MOOD</span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </span>
+        </button>
+
+        <div class="mood-options" id="mood-options" hidden>
+          <p class="mood-options-intro">Choose the feeling closest to yours.</p>
+          <div class="mood-grid">
+            <button class="mood-card" type="button" data-mood="Anxious" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">≈</span>
+              <strong>Anxious</strong>
+              <small>When everything feels a little too much.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Sad" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">☾</span>
+              <strong>Feeling sad</strong>
+              <small>For the moments that feel heavy.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Overthinking" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">✳</span>
+              <strong>Overthinking</strong>
+              <small>When your thoughts won't slow down.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Peace" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">☼</span>
+              <strong>Need peace</strong>
+              <small>When you just need a quiet moment.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Grateful" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">✧</span>
+              <strong>Feeling grateful</strong>
+              <small>For a moment of thankfulness.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Confused" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">?</span>
+              <strong>Confused</strong>
+              <small>When nothing quite makes sense right now.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Frustrated" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">↯</span>
+              <strong>Frustrated</strong>
+              <small>When everything keeps getting on your nerves.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Loved" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">♡</span>
+              <strong>Loved</strong>
+              <small>For when you feel held and cared for.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Anger" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">△</span>
+              <strong>Anger</strong>
+              <small>When the fire inside needs to settle.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Patience" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">◎</span>
+              <strong>Need patience</strong>
+              <small>When waiting feels heavier than usual.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Hopeless" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">☁</span>
+              <strong>Feeling Hopeless</strong>
+              <small>When it's hard to see the light ahead.</small>
+            </button>
+            <button class="mood-card" type="button" data-mood="Helpless" aria-pressed="false">
+              <span class="mood-icon" aria-hidden="true">◇</span>
+              <strong>Helpless</strong>
+              <small>When things feel beyond your control.</small>
+            </button>
+          </div>
+
+          <!-- Selection status message -->
+          <div class="selection-note" id="mood-note" role="status" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <p id="mood-message"></p>
+          </div>
+
+          <!-- Matching Media Area & 16:9 Video Placeholder -->
+          <div class="mood-media-container" id="mood-media-container" hidden>
+            <div class="media-header">
+              <div class="media-badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span class="badge-text">A moment of peace</span>
+              </div>
+              <div class="media-title-group" id="media-title-group" aria-live="polite">
+                <h3 class="media-title" id="media-title"></h3>
+                <p class="media-subtitle" id="media-subtitle"></p>
+              </div>
+            </div>
+
+            <div class="video-placeholder-frame" id="video-frame" role="region" aria-label="Peaceful space media frame">
+              <!-- Intentional Editorial Video Placeholder -->
+              <div class="placeholder-content" id="placeholder-content">
+                <div class="placeholder-art">
+                  <div class="placeholder-halo" aria-hidden="true"></div>
+                  <div class="placeholder-icon-wrap" aria-hidden="true">
+                    <svg class="placeholder-play-icon" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="placeholder-caption">
+                  <span class="placeholder-badge">A MOMENT OF PEACE</span>
+                  <h4 class="placeholder-heading" id="placeholder-heading">Your peaceful space</h4>
+                  <p class="placeholder-text" id="placeholder-text">
+                    A little moment to pause, breathe and reconnect.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Native Video Player (Plays inside this EXACT same inner frame when video files are added) -->
+              <video class="media-native-video" id="mood-video" controls playsinline webkit-playsinline
+                preload="metadata" hidden>
+                <source id="video-source" src="" type="video/mp4" />
+                Your browser does not support HTML5 video playback.
+              </video>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Songs Collection Section -->
+      <section class="section section-anchor" id="songs" aria-label="My Songs collection">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">A little music</div>
+            <h2>Songs</h2>
+          </div>
+          <p class="section-sub">Songs sung by me, saved here for you. The collection will take shape when the
+            recordings are ready.</p>
+        </div>
+        <article class="feature-card" id="songs-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="songs-panel" aria-label="Personal songs collection (click to view songs list)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">♫</div>
+            <span class="feature-number">COLLECTION 01</span>
+          </div>
+          <div>
+            <h3>Some songs, just for you.</h3>
+            <p>Your personal song collection will live here.</p>
+            <div class="card-link"><span id="songs-card-link-text">Open songs</span> <span aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="songs-panel" id="songs-panel" role="region" aria-label="My Songs playlist" hidden>
+          <div class="songs-track-list" id="songs-track-list"></div>
+        </div>
+      </section>
+
+      <!-- Little Voice Notes Section -->
+      <section class="section section-anchor" id="voice" aria-label="Voice notes collection">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">A familiar voice</div>
+            <h2>Little Voice Notes</h2>
+          </div>
+          <p class="section-sub">Small pieces of a voice you can come back to whenever you feel like listening.</p>
+        </div>
+        <article class="feature-card" tabindex="0" role="button"
+          aria-label="Personal voice notes collection (click to view status)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">◖))</div>
+            <span class="feature-number">COLLECTION 02</span>
+          </div>
+          <div>
+            <h3>Press play, whenever.</h3>
+            <p>Your regular voice notes will have their own little space here.</p>
+            <div class="card-link">Voice notes will be added later <span aria-hidden="true">↗</span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Sleep Section -->
+      <section class="section section-anchor" id="sleep" aria-label="Sleep voice notes collection">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">For the late nights</div>
+            <h2>Can't sleep? Listen to this.</h2>
+          </div>
+          <p class="section-sub">For the nights when sleep feels far away and a familiar voice might make the quiet feel
+            softer.</p>
+        </div>
+        <article class="feature-card sleep-card" id="sleep-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="sleep-panel" aria-label="Sleep-time voice notes collection (click to open player)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">☾</div>
+            <span class="feature-number">COLLECTION 03 · NIGHT</span>
+          </div>
+          <div>
+            <h3>Let's make tonight a little quieter.</h3>
+            <p>A separate set of voice notes made for sleepless nights.</p>
+            <div class="card-link"><span id="sleep-card-link-text">Open sleep voice notes</span> <span
+                aria-hidden="true">↗</span></div>
+          </div>
+        </article>
+
+        <!-- Sleep Voice Notes Player & Track List -->
+        <div class="sleep-panel" id="sleep-panel" role="region" aria-label="Sleep voice notes player" hidden>
+          <div class="sleep-player-card" id="sleep-player-card" hidden>
+            <div class="sleep-player-head">
+              <div>
+                <div class="eyebrow">Late night · Voice note <span class="sleep-track-counter"
+                    id="sleep-track-counter">1 / 1</span></div>
+                <h3 class="sleep-track-title" id="sleep-track-title">By The Shore, Tonight</h3>
+                <p class="sleep-track-subtitle" id="sleep-track-subtitle">Late Night · Sleep Voice Note</p>
+              </div>
+              <span class="sleep-status-pill" id="sleep-status" role="status" aria-live="polite">Ready</span>
+            </div>
+
+            <div class="sleep-timeline-area">
+              <span class="sleep-time" id="sleep-current-time">0:00</span>
+              <div class="sleep-timeline-track" id="sleep-timeline" role="slider"
+                aria-label="Seek sleep voice note timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                tabindex="0">
+                <div class="sleep-timeline-fill" id="sleep-fill"></div>
+                <div class="sleep-timeline-thumb" id="sleep-thumb" aria-hidden="true"></div>
+              </div>
+              <span class="sleep-time" id="sleep-duration-time">0:00</span>
+            </div>
+
+            <div class="sleep-controls">
+              <button class="sleep-ctrl-btn sleep-restart-btn" id="sleep-restart" type="button"
+                aria-label="Restart voice note" title="Restart">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
+                  <path
+                    d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+                </svg>
+              </button>
+              <button class="sleep-ctrl-btn" id="sleep-prev" type="button" aria-label="Previous voice note">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+              </button>
+              <button class="sleep-ctrl-btn sleep-play-btn" id="sleep-play" type="button" aria-label="Play voice note">
+                <svg class="sleep-icon-play" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"
+                  aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="sleep-icon-pause" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"
+                  aria-hidden="true" style="display:none;">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+              </button>
+              <button class="sleep-ctrl-btn" id="sleep-next" type="button" aria-label="Next voice note">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="sleep-track-list" id="sleep-track-list" aria-label="Sleep voice notes list"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           MEDITATION SECTION
+           ═══════════════════════════════════════════════════════ -->
+      <section class="section section-anchor" id="meditation" aria-label="Meditation">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">A moment of stillness</div>
+            <h2>Meditation</h2>
+          </div>
+          <p class="section-sub">A quiet space to breathe. No instructions, no pressure — just a few gentle minutes with
+            yourself.</p>
+        </div>
+
+        <article class="feature-card" id="med-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="med-panel" aria-label="Meditation breathing space (click to open)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">◎</div>
+            <span class="feature-number">STILLNESS · 3 MIN</span>
+          </div>
+          <div>
+            <h3>Take three quiet minutes.</h3>
+            <p>Follow a soft breathing circle at your own pace.</p>
+            <div class="card-link"><span id="med-card-link-text">Open meditation</span> <span
+                aria-hidden="true">↗</span></div>
+          </div>
+        </article>
+
+        <div class="med-panel" id="med-panel" role="region" aria-label="Meditation experience" hidden>
+          <!-- Intro Screen -->
+          <div id="med-intro" class="med-screen">
+            <p class="med-intro-text">Watch Circle for the instructions.<br>Let the circle do the rest.</p>
+            <button class="med-start-btn" id="med-start-btn" type="button">Start</button>
+          </div>
+
+          <!-- Breathing Screen -->
+          <div id="med-breathing" class="med-screen" hidden>
+            <div class="med-stage">
+              <svg class="med-arc" viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="med-arc-track" cx="100" cy="100" r="90" />
+                <circle class="med-arc-fill" id="med-arc-fill" cx="100" cy="100" r="90" />
+              </svg>
+              <div class="med-circle" id="med-circle" aria-hidden="true"></div>
+              <span class="med-breath-label" id="med-breath-label" aria-live="polite" aria-atomic="true">Breathe
+                in</span>
+            </div>
+          </div>
+
+          <!-- Completion Screen -->
+          <div id="med-complete" class="med-screen" hidden>
+            <p class="med-complete-main">That's enough for now.<br>Take your time.</p>
+            <p class="med-complete-sub">You can start again if you'd like.</p>
+            <button class="med-restart-btn" id="med-restart-btn" type="button">Start again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           BONUS SECTION — Tasbeeh
+           ═══════════════════════════════════════════════════════ -->
+      <section class="section section-anchor" id="bonus" aria-label="Bonus">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Something extra</div>
+            <h2>Bonus</h2>
+          </div>
+          <p class="section-sub">A quiet space for remembrance, at your own unhurried pace.</p>
+        </div>
+
+        <article class="feature-card" id="bonus-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="bonus-panel" aria-label="Bonus dhikr space (click to open)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 4C11 4 6 8.5 5 15c3.5 1 8.5 0 11.5-3.5C18.5 9 19 6 17 4z" />
+                <path d="M5 19c1.5-3 4.5-6 9-9" />
+              </svg>
+            </div>
+            <span class="feature-number">REMEMBRANCE</span>
+          </div>
+          <div>
+            <h3>A quiet corner for dhikr.</h3>
+            <p>Choose Astaghfirullah or SubhanAllah when you're ready.</p>
+            <div class="card-link"><span id="bonus-card-link-text">Open bonus</span> <span aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="bonus-panel" id="bonus-panel" role="region" aria-label="Bonus tasbeeh" hidden>
+          <!-- Introductory Transliteration Notice (shown once per session before Start) -->
+          <div id="bonus-intro" class="bonus-screen bonus-intro">
+            <aside class="supplications-note bonus-note" aria-label="Note on transliteration">
+              <p class="supplications-note-title">A small note on transliteration</p>
+              <p class="supplications-note-body">
+                These supplications are written using English letters to make them easier to read. However, some Arabic
+                sounds don't have exact equivalents in English. Letters and combinations such as <em>dh, kh, gh, q</em>
+                and others may sound different in Arabic than they do in English. Transliteration is only a guide; the
+                original Arabic pronunciation may differ.
+              </p>
+              <p class="supplications-note-sub">How to read some of these sounds:</p>
+              <ul class="supplications-note-list">
+                <li><strong>dh</strong> — closer to the sound of <em>z</em> in &ldquo;zikr&rdquo; in common South Asian
+                  pronunciation, rather than reading the letters <em>d</em> and <em>h</em> separately.</li>
+                <li><strong>kh</strong> — a throaty sound, like the <em>kh</em> in <em>Khalid</em>.</li>
+                <li><strong>gh</strong> — a deeper, throat-based sound, somewhat like a gargling <em>r</em>.</li>
+                <li><strong>q</strong> — a deeper sound than the ordinary English <em>k</em>, produced farther back in
+                  the mouth.</li>
+                <li><strong>' (apostrophe)</strong> — may represent a distinct Arabic sound (such as <em>'ayn</em>), not
+                  simply a silent punctuation mark.</li>
+              </ul>
+              <p class="supplications-note-foot">These are approximate reading guides, not exact representations of
+                Arabic pronunciation.</p>
+            </aside>
+            <div class="bonus-intro-actions">
+              <button class="bonus-start-btn" id="bonus-start-btn" type="button">Start</button>
+            </div>
+          </div>
+
+          <!-- Selection List (shown after Start; detail view expands in place at selected entry) -->
+          <div id="bonus-select" class="bonus-screen" hidden>
+            <p class="bonus-select-hint">Choose one to begin.</p>
+            <div class="bonus-options" id="bonus-options"></div>
+          </div>
+
+          <!-- Tasbeeh Detail View (moved into the selected entry's position when open) -->
+          <div id="bonus-tasbeeh" class="bonus-screen" hidden>
+            <div class="tasbeeh-topbar">
+              <button class="tasbeeh-back-btn" id="tasbeeh-back" type="button">Close</button>
+              <button class="tasbeeh-mute-btn" id="tasbeeh-mute" type="button" aria-label="Mute sound">
+                <span id="tasbeeh-mute-icon" aria-hidden="true">&#9834;</span>
+              </button>
+            </div>
+
+            <div class="tasbeeh-phrase-block">
+              <h3 class="tasbeeh-phrase" id="tasbeeh-phrase">Astaghfirullah</h3>
+              <p class="tasbeeh-meaning" id="tasbeeh-meaning"></p>
+              <p class="tasbeeh-virtue" id="tasbeeh-virtue" hidden></p>
+              <p class="tasbeeh-source" id="tasbeeh-source" hidden></p>
+            </div>
+
+            <div class="tasbeeh-drop-area" id="tasbeeh-drop-area" role="button" tabindex="0" aria-label="Tap to count">
+              <div class="drop-container">
+                <div class="droplet" id="droplet" aria-hidden="true"></div>
+                <div class="drop-surface" aria-hidden="true">
+                  <div class="drop-ripple" id="drop-ripple"></div>
+                </div>
+              </div>
+              <span class="drop-tap-hint" id="drop-tap-hint" aria-hidden="true">tap</span>
+            </div>
+
+            <div class="tasbeeh-counter-wrap">
+              <span class="tasbeeh-count" id="tasbeeh-count" aria-live="polite" aria-atomic="true">0 / 100</span>
+            </div>
+
+            <div class="tasbeeh-complete" id="tasbeeh-complete" hidden>
+              <p class="tasbeeh-complete-text">Complete. May it be accepted.</p>
+            </div>
+
+            <div class="tasbeeh-reset-wrap">
+              <button class="tasbeeh-reset-btn" id="tasbeeh-reset" type="button">Reset</button>
+              <span class="tasbeeh-reset-confirm" id="tasbeeh-reset-confirm" hidden>
+                <button class="tasbeeh-confirm-yes" id="tasbeeh-reset-yes" type="button">Yes, reset</button>
+                <button class="tasbeeh-confirm-no" id="tasbeeh-reset-no" type="button">Keep going</button>
+              </span>
+            </div>
+          </div>
+
+          <!-- End Tasbeeh Detail View -->
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           SUPPLICATIONS SECTION
+           ═══════════════════════════════════════════════════════ -->
+      <section class="section section-anchor" id="supplications" aria-label="Supplications">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Quiet prayers</div>
+            <h2>Supplications</h2>
+          </div>
+          <p class="section-sub">Words from the Qur'an to return to whenever your heart needs stillness.</p>
+        </div>
+
+        <article class="feature-card" id="supplications-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="supplications-panel" aria-label="Supplications collection (click to open)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 0 2 23V5.5z" />
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5A2.5 2.5 0 0 1 22 23V5.5z" />
+              </svg>
+            </div>
+            <span class="feature-number">DUAS · COLLECTION</span>
+          </div>
+          <div>
+            <h3>Words to hold close.</h3>
+            <p>A quiet collection of duas with their meaning.</p>
+            <div class="card-link"><span id="supplications-card-link-text">Open supplications</span> <span
+                aria-hidden="true">↗</span></div>
+          </div>
+        </article>
+
+        <div class="supplications-panel" id="supplications-panel" role="region" aria-label="Supplications list" hidden>
+          <!-- Introductory Transliteration Notice (shown once per session before Start) -->
+          <div id="supplications-intro" class="supplications-view supplications-intro">
+            <aside class="supplications-note" aria-label="Note on transliteration">
+              <p class="supplications-note-title">A small note on transliteration</p>
+              <p class="supplications-note-body">
+                These supplications are written using English letters to make them easier to read. However, some Arabic
+                sounds don't have exact equivalents in English. Letters and combinations such as <em>dh, kh, gh, q</em>
+                and others may sound different in Arabic than they do in English. Transliteration is only a guide; the
+                original Arabic pronunciation may differ.
+              </p>
+              <p class="supplications-note-sub">How to read some of these sounds:</p>
+              <ul class="supplications-note-list">
+                <li><strong>dh</strong> — closer to the sound of <em>z</em> in &ldquo;zikr&rdquo; in common South Asian
+                  pronunciation, rather than reading the letters <em>d</em> and <em>h</em> separately.</li>
+                <li><strong>kh</strong> — a throaty sound, like the <em>kh</em> in <em>Khalid</em>.</li>
+                <li><strong>gh</strong> — a deeper, throat-based sound, somewhat like a gargling <em>r</em>.</li>
+                <li><strong>q</strong> — a deeper sound than the ordinary English <em>k</em>, produced farther back in
+                  the mouth.</li>
+                <li><strong>' (apostrophe)</strong> — may represent a distinct Arabic sound (such as <em>'ayn</em>), not
+                  simply a silent punctuation mark.</li>
+              </ul>
+              <p class="supplications-note-foot">These are approximate reading guides, not exact representations of
+                Arabic pronunciation.</p>
+            </aside>
+            <div class="supplications-intro-actions">
+              <button class="supplications-start-btn" id="supplications-start-btn" type="button">Start</button>
+            </div>
+          </div>
+
+          <!-- List View (shown after Start; detail view expands in place at selected entry) -->
+          <div id="supplications-list-view" class="supplications-view" hidden>
+            <p class="supplications-list-hint">Choose a supplication to read.</p>
+            <div class="supplications-list" id="supplications-list"></div>
+          </div>
+
+          <!-- Detail View (moved into the selected entry's position when open) -->
+          <div id="supplications-detail-view" class="supplications-view supplication-detail-view" hidden>
+            <div class="supplication-topbar">
+              <button class="supplication-back-btn" id="supplication-back" type="button">Close</button>
+            </div>
+
+            <div class="supplication-detail-head">
+              <p class="supplication-detail-ref" id="supplication-detail-ref"></p>
+              <h3 class="supplication-detail-title" id="supplication-detail-title"></h3>
+            </div>
+
+            <div class="supplication-artwork-wrap" id="supplication-artwork-wrap">
+              <img class="supplication-artwork" id="supplication-detail-img" src="" alt="" decoding="async" />
+            </div>
+
+            <div class="supplication-text-wrap" id="supplication-text-wrap" hidden>
+              <p class="supplication-detail-transliteration" id="supplication-detail-transliteration"></p>
+            </div>
+
+            <div class="supplication-divider" aria-hidden="true"></div>
+            <p class="supplication-detail-translation" id="supplication-detail-translation"></p>
+
+            <div class="supplication-detail-meta" id="supplication-detail-meta" hidden>
+              <p class="supplication-detail-source" id="supplication-detail-source" hidden></p>
+              <p class="supplication-detail-note" id="supplication-detail-note" hidden></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════════════
+           HARF-E-DIL         ═══════════════════════════════════════════════════════ -->
+      <section class="section section-anchor" id="harf-e-dil" aria-label="Harf-e-Dil">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Urdu poetry</div>
+            <h2>Harf-e-Dil</h2>
+          </div>
+          <p class="section-sub">Quiet verses kept close, to be read slowly whenever the heart asks for them.</p>
+        </div>
+
+        <article class="feature-card" id="harf-entry-card" tabindex="0" role="button" aria-expanded="false"
+          aria-controls="harf-panel" aria-label="Harf-e-Dil poetry collection (click to open)">
+          <div class="feature-top">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                <line x1="16" y1="8" x2="2" y2="22" />
+                <line x1="17.5" y1="15" x2="9" y2="15" />
+              </svg>
+            </div>
+            <span class="feature-number">SHAYARI · COLLECTION</span>
+          </div>
+          <div>
+            <h3>Words from the heart.</h3>
+            <p>A quiet space for Urdu poetry and shayari.</p>
+            <div class="card-link"><span id="harf-card-link-text">Open Harf-e-Dil</span> <span
+                aria-hidden="true">↗</span></div>
+          </div>
+        </article>
+
+        <div class="harf-panel" id="harf-panel" role="region" aria-label="Harf-e-Dil poetry list" hidden>
+          <!-- Reading View (opens above the list; list remains accessible below) -->
+          <div id="harf-detail-view" class="harf-view harf-detail-view" hidden>
+            <div class="harf-topbar">
+              <button class="harf-back-btn" id="harf-back" type="button">Close</button>
+            </div>
+
+            <h3 class="harf-detail-title" id="harf-detail-title" dir="auto"></h3>
+
+            <div class="harf-poetry-stage">
+              <div class="harf-detail-poetry" id="harf-detail-poetry" dir="auto"></div>
+            </div>
+
+            <div class="harf-detail-divider" id="harf-detail-divider" aria-hidden="true" hidden></div>
+            <p class="harf-detail-poet" id="harf-detail-poet" dir="auto" hidden></p>
+          </div>
+
+          <!-- List View -->
+          <div id="harf-list-view" class="harf-view">
+            <p class="harf-list-hint" id="harf-list-hint">Choose an entry to read.</p>
+            <div class="harf-list" id="harf-list"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-brand">For Loml.</div>
+      A SMALL PLACE TO RETURN TO
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar (5 Items, 44px+ touch targets) -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a class="active" href="#home">
+        <span aria-hidden="true">⌂</span>
+        Home
+      </a>
+      <a href="#feel">
+        <span aria-hidden="true">☾</span>
+        Your mood
+      </a>
+      <a href="#songs">
+        <span aria-hidden="true">♫</span>
+        Songs
+      </a>
+      <a href="#voice">
+        <span aria-hidden="true">◖))</span>
+        Voice notes
+      </a>
+      <a href="#sleep">
+        <span aria-hidden="true">☁</span>
+        Can't sleep?
+      </a>
+      <a href="#meditation">
+        <span aria-hidden="true">◎</span>
+        Meditate
+      </a>
+      <a href="#bonus">
+        <span aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 4C11 4 6 8.5 5 15c3.5 1 8.5 0 11.5-3.5C18.5 9 19 6 17 4z" />
+            <path d="M5 19c1.5-3 4.5-6 9-9" />
+          </svg>
+        </span>
+        Bonus
+      </a>
+      <a href="#supplications">
+        <span aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 0 2 23V5.5z" />
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5A2.5 2.5 0 0 1 22 23V5.5z" />
+          </svg>
+        </span>
+        Duas
+      </a>
+      <a href="#harf-e-dil">
+        <span aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+            <line x1="16" y1="8" x2="2" y2="22" />
+          </svg>
+        </span>
+        Harf-e-Dil
+      </a>
+    </nav>
+
+    <!-- Auidox Mini Audio Player (My Songs) -->
+    <aside class="auidox-player" id="auidox-player" role="region" aria-label="Auidox audio player" aria-hidden="true">
+      <div class="auidox-inner">
+        <!-- Track Header -->
+        <div class="auidox-header">
+          <div class="auidox-track-meta">
+            <span class="auidox-badge-icon" aria-hidden="true">♫</span>
+            <div class="auidox-titles">
+              <strong class="auidox-title" id="auidox-title">Some songs, just for you.</strong>
+              <small class="auidox-artist" id="auidox-artist">My Songs · Collection 01</small>
+            </div>
+          </div>
+          <button class="auidox-close-btn" id="auidox-close" type="button"
+            aria-label="Minimize Auidox audio player">✕</button>
+        </div>
+
+        <!-- WhatsApp-Style Seekable Progress Timeline -->
+        <div class="auidox-timeline-area">
+          <span class="auidox-time" id="auidox-current-time">0:00</span>
+          <div class="auidox-timeline-track" id="auidox-timeline" role="slider" aria-label="Seek audio timeline"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="auidox-timeline-fill" id="auidox-fill"></div>
+            <div class="auidox-timeline-thumb" id="auidox-thumb" aria-hidden="true"></div>
+          </div>
+          <span class="auidox-time" id="auidox-duration-time">0:00</span>
+        </div>
+
+        <!-- Core Player Controls -->
+        <div class="auidox-controls">
+          <button class="auidox-btn auidox-prev-btn" id="auidox-prev" type="button" aria-label="Previous track">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+            </svg>
+          </button>
+          <button class="auidox-btn auidox-play-btn" id="auidox-play" type="button" aria-label="Play song">
+            <svg class="auidox-icon-play" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"
+              aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg class="auidox-icon-pause" viewBox="0 0 24 24" fill="currentColor" width="22" height="22"
+              aria-hidden="true" style="display:none;">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+          </button>
+          <button class="auidox-btn auidox-next-btn" id="auidox-next" type="button" aria-label="Next track">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Accessible Notification Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      Design preview only — media will be added later.
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/auidox.js"></script>
+  <script src="js/sleep-player.js"></script>
+  <script src="js/meditation.js"></script>
+  <script src="js/tasbeeh.js"></script>
+  <script src="js/supplications.js"></script>
+  <script src="js/harf-e-dil.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
