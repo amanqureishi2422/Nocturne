@@ -100,7 +100,9 @@
     const dashboard = document.querySelector('.site');
     const landingNotice = document.getElementById('landing-notice');
     const landingNoticeDismiss = document.getElementById('landing-notice-dismiss');
+    const offlineAuth = typeof window !== 'undefined' ? window.NocturneOfflineAuth : null;
     let landingNoticeShown = false;
+    let onlineRevalidationAttached = false;
 
     function getTimezone() {
       if (tracker && typeof tracker.getTimezone === 'function') {
@@ -305,6 +307,40 @@
       }
     }
 
+    function attachOnlineRevalidation() {
+      if (onlineRevalidationAttached || typeof window === 'undefined') return;
+      onlineRevalidationAttached = true;
+      window.addEventListener('online', () => {
+        fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
+          .then((res) => {
+            if (!res.ok) throw new Error('Revalidation failed');
+            return res.json();
+          })
+          .then((session) => {
+            if (offlineAuth) offlineAuth.setOfflineMode(false);
+            if (!session || !session.authenticated) {
+              if (offlineAuth) offlineAuth.clearTicket();
+              isUnlocked = false;
+              if (dashboard) {
+                dashboard.classList.remove('is-visible');
+                dashboard.setAttribute('aria-hidden', 'true');
+              }
+              showEmailGateScreen();
+              showEmailError('Your session expired. Please verify your email again.');
+            } else if (session.offlineTicket && offlineAuth) {
+              offlineAuth.saveTicket(session.offlineTicket);
+            }
+          })
+          .catch(() => {});
+      });
+    }
+
+    function openWebsiteForOfflineAccess() {
+      if (offlineAuth) offlineAuth.setOfflineMode(true);
+      openWebsiteDirectlyForOwner();
+      attachOnlineRevalidation();
+    }
+
     function revealSpecialHint() {
       if (isUnlocked || !authHint) return;
       hintRevealed = true;
@@ -372,6 +408,9 @@
         const data = await res.json().catch(() => ({}));
 
         if (res.ok && data.ownerBypass) {
+          if (data.offlineTicket && offlineAuth) {
+            offlineAuth.saveTicket(data.offlineTicket);
+          }
           openWebsiteDirectlyForOwner();
           return;
         }
@@ -523,11 +562,17 @@
         const data = await res.json().catch(() => ({}));
 
         if (res.ok && data.ownerBypass) {
+          if (data.offlineTicket && offlineAuth) {
+            offlineAuth.saveTicket(data.offlineTicket);
+          }
           openWebsiteDirectlyForOwner();
           return;
         }
 
         if (res.ok) {
+          if (data.offlineTicket && offlineAuth) {
+            offlineAuth.saveTicket(data.offlineTicket);
+          }
           unlockWebsite();
           return;
         }
@@ -562,19 +607,44 @@
     });
 
     // Check existing 30-day session or owner session on startup
+    let serverResponded = false;
     fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
-      .then((res) => res.json().catch(() => ({})))
+      .then((res) => {
+        serverResponded = true;
+        if (!res.ok) throw new Error('Session check returned ' + res.status);
+        return res.json();
+      })
       .then((session) => {
+        if (offlineAuth) offlineAuth.setOfflineMode(false);
         if (session && session.skipPassword) {
+          if (session.offlineTicket && offlineAuth) {
+            offlineAuth.saveTicket(session.offlineTicket);
+          }
           openWebsiteDirectlyForOwner();
         } else if (session && session.skipEmail) {
           showPasswordGateScreen();
         } else {
+          if (offlineAuth) offlineAuth.clearTicket();
           showEmailGateScreen();
         }
       })
       .catch(() => {
-        showEmailGateScreen();
+        // Never fall back to offline ticket if the server actually responded with an error
+        if (serverResponded || !offlineAuth) {
+          showEmailGateScreen();
+          return;
+        }
+        // Network unavailable (offline): verify locally stored asymmetric offline ticket
+        offlineAuth.verifyStoredTicket().then((res) => {
+          if (res && res.valid) {
+            openWebsiteForOfflineAccess();
+          } else {
+            showEmailGateScreen();
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+              showEmailError('You are offline. Connect to the internet to verify your access.');
+            }
+          }
+        });
       });
   }
 

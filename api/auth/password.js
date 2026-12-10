@@ -11,6 +11,7 @@
 
 const security = require('../_lib/security');
 const emailjs = require('../_lib/emailjs');
+const offlineTicket = require('../_lib/offline-ticket');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -34,7 +35,12 @@ module.exports = async function handler(req, res) {
       return security.sendJson(
         res,
         200,
-        { ok: true, role: 'owner', ownerBypass: true },
+        {
+          ok: true,
+          role: 'owner',
+          ownerBypass: true,
+          offlineTicket: offlineTicket.issueOfflineTicket('owner')
+        },
         { 'Set-Cookie': security.buildSessionCookie(signedToken, ttlSeconds, security.isSecureRequest(req)) }
       );
     }
@@ -75,7 +81,8 @@ module.exports = async function handler(req, res) {
     return security.sendJson(res, 200, {
       ok: true,
       role: 'user',
-      email: session.email
+      email: session.email,
+      offlineTicket: offlineTicket.issueOfflineTicket('user')
     });
   } catch (err) {
     console.error('[Nocturne Auth] Password check error:', err.message);

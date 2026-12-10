@@ -138,6 +138,9 @@
 
   async function sendBackendActivity(eventKey, detailsText) {
     if (typeof fetch !== 'function') return null;
+    if (typeof window !== 'undefined' && window.NocturneOfflineAuth && window.NocturneOfflineAuth.isOfflineMode()) {
+      return null;
+    }
     try {
       const res = await fetch('/api/activity', {
         method: 'POST',

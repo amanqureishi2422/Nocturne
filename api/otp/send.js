@@ -13,6 +13,7 @@
 const redis = require('../_lib/redis');
 const security = require('../_lib/security');
 const emailjs = require('../_lib/emailjs');
+const offlineTicket = require('../_lib/offline-ticket');
 
 const OTP_TTL_SECONDS = 5 * 60; // 5 minutes
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -42,7 +43,11 @@ module.exports = async function handler(req, res) {
       return security.sendJson(
         res,
         200,
-        { ok: true, ownerBypass: true },
+        {
+          ok: true,
+          ownerBypass: true,
+          offlineTicket: offlineTicket.issueOfflineTicket('owner')
+        },
         { 'Set-Cookie': security.buildSessionCookie(signedToken, ttlSeconds, security.isSecureRequest(req)) }
       );
     }

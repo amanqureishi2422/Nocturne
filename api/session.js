@@ -8,6 +8,7 @@
 
 const redis = require('./_lib/redis');
 const security = require('./_lib/security');
+const offlineTicket = require('./_lib/offline-ticket');
 
 module.exports = async function handler(req, res) {
   const secure = security.isSecureRequest(req);
@@ -28,7 +29,8 @@ module.exports = async function handler(req, res) {
           authenticated: true,
           role: 'owner',
           skipEmail: true,
-          skipPassword: true
+          skipPassword: true,
+          offlineTicket: offlineTicket.issueOfflineTicket('owner')
         });
       }
 

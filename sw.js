@@ -9,7 +9,7 @@
 
 'use strict';
 
-const SHELL_CACHE = 'nocturne-shell-v5';
+const SHELL_CACHE = 'nocturne-shell-v6';
 const VIDEO_CACHE = 'nocturne-videos-v1';
 
 const APP_SHELL_URLS = [
@@ -30,6 +30,7 @@ const APP_SHELL_URLS = [
   './js/supplications.js',
   './js/harf-e-dil.js',
   './js/video-cache.js',
+  './js/offline-auth.js',
   './js/main.js',
   './assets/images/favicon.svg',
   './assets/images/icon-192.png',
@@ -41,7 +42,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) => {
       return cache.addAll(APP_SHELL_URLS);
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
@@ -57,7 +58,7 @@ self.addEventListener('activate', (event) => {
           return Promise.resolve();
         })
       );
-    }).then(() => self.clients.claim())
+    })
   );
 });
 
