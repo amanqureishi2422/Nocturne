@@ -75,6 +75,21 @@
    * Setup Password-Protected Authentication / Entry Gate
    */
   function initAuthGate() {
+    const emailGate = document.getElementById('email-gate');
+    const emailStep = document.getElementById('email-step');
+    const otpStep = document.getElementById('otp-step');
+    const emailForm = document.getElementById('email-form');
+    const emailInput = document.getElementById('email-input');
+    const emailSubmit = document.getElementById('email-submit');
+    const otpForm = document.getElementById('otp-form');
+    const otpInput = document.getElementById('otp-input');
+    const otpSubmit = document.getElementById('otp-submit');
+    const otpTargetEmail = document.getElementById('otp-target-email');
+    const otpResendBtn = document.getElementById('otp-resend-btn');
+    const otpChangeEmailBtn = document.getElementById('otp-change-email-btn');
+    const emailError = document.getElementById('email-error');
+    const emailInfo = document.getElementById('email-info');
+
     const authGate = document.getElementById('auth-gate');
     const authForm = document.getElementById('auth-form');
     const authInput = document.getElementById('auth-input');
@@ -82,9 +97,21 @@
     const authError = document.getElementById('auth-error');
     const authHint = document.getElementById('auth-hint');
     const landing = document.getElementById('landing');
+    const dashboard = document.querySelector('.site');
     const landingNotice = document.getElementById('landing-notice');
     const landingNoticeDismiss = document.getElementById('landing-notice-dismiss');
     let landingNoticeShown = false;
+
+    function getTimezone() {
+      if (tracker && typeof tracker.getTimezone === 'function') {
+        return tracker.getTimezone();
+      }
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      } catch (e) {
+        return 'Asia/Kolkata';
+      }
+    }
 
     function showLandingNotice() {
       if (landingNoticeShown || !landingNotice) return;
@@ -113,17 +140,19 @@
         landing.hidden = false;
         landing.removeAttribute('aria-hidden');
       }
-      tracker.trackLandingEntry();
       return;
     }
 
-    const CORRECT_CODE = '2208';
-    const SPECIAL_CODE = '1008';
     const HINT_DELAY_MS = 2400;
-
     let hintTimer = null;
     let hintRevealed = false;
     let isUnlocked = false;
+    let isPasswordPending = false;
+    let isEmailPending = false;
+    let isOtpPending = false;
+    let pendingEmail = '';
+    let resendTimer = null;
+    let resendRemaining = 0;
 
     function clearPendingHintTimer() {
       if (hintTimer) {
@@ -148,6 +177,132 @@
         authError.textContent = '';
       }
       authInput.classList.remove('has-error');
+    }
+
+    function showEmailError(text) {
+      if (!emailError) return;
+      emailError.hidden = false;
+      emailError.textContent = text;
+      emailError.style.animation = 'none';
+      void emailError.offsetWidth;
+      emailError.style.animation = '';
+      if (emailInfo) emailInfo.hidden = true;
+    }
+
+    function hideEmailFeedback() {
+      if (emailError) {
+        emailError.hidden = true;
+        emailError.textContent = '';
+      }
+      if (emailInfo) {
+        emailInfo.hidden = true;
+        emailInfo.textContent = '';
+      }
+      if (emailInput) emailInput.classList.remove('has-error');
+      if (otpInput) otpInput.classList.remove('has-error');
+    }
+
+    function showEmailInfo(text) {
+      if (!emailInfo) return;
+      if (emailError) emailError.hidden = true;
+      emailInfo.hidden = false;
+      emailInfo.textContent = text;
+    }
+
+    function stopResendCountdown() {
+      if (resendTimer) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+      }
+      resendRemaining = 0;
+      if (otpResendBtn) {
+        otpResendBtn.disabled = false;
+        otpResendBtn.textContent = 'Resend code';
+      }
+    }
+
+    function startResendCountdown(seconds) {
+      stopResendCountdown();
+      resendRemaining = Math.max(0, Number(seconds) || 60);
+      if (!otpResendBtn || resendRemaining <= 0) return;
+
+      const updateLabel = () => {
+        if (resendRemaining <= 0) {
+          stopResendCountdown();
+          return;
+        }
+        otpResendBtn.disabled = true;
+        otpResendBtn.textContent = `Resend in ${resendRemaining}s`;
+      };
+
+      updateLabel();
+      resendTimer = setInterval(() => {
+        resendRemaining -= 1;
+        updateLabel();
+      }, 1000);
+    }
+
+    function showEmailGateScreen() {
+      stopResendCountdown();
+      hideEmailFeedback();
+      if (authGate) {
+        authGate.hidden = true;
+        authGate.setAttribute('aria-hidden', 'true');
+      }
+      if (emailGate) {
+        emailGate.hidden = false;
+        emailGate.removeAttribute('aria-hidden');
+        emailGate.classList.remove('is-unlocking');
+      }
+      if (emailStep) emailStep.hidden = false;
+      if (otpStep) otpStep.hidden = true;
+      if (emailInput) {
+        emailInput.disabled = false;
+        emailInput.focus();
+      }
+    }
+
+    function showPasswordGateScreen() {
+      if (emailGate) {
+        emailGate.hidden = true;
+        emailGate.setAttribute('aria-hidden', 'true');
+      }
+      authGate.hidden = false;
+      authGate.removeAttribute('aria-hidden');
+      authGate.classList.remove('is-unlocking');
+      authInput.disabled = false;
+      authInput.value = '';
+      if (authSubmit) {
+        authSubmit.disabled = false;
+        const label = authSubmit.querySelector('span:first-child');
+        if (label) label.textContent = 'Unlock';
+      }
+      setTimeout(() => {
+        try { authInput.focus(); } catch (e) {}
+      }, 60);
+    }
+
+    function openWebsiteDirectlyForOwner() {
+      isUnlocked = true;
+      clearPendingHintTimer();
+      stopResendCountdown();
+
+      if (emailGate) {
+        emailGate.hidden = true;
+        emailGate.setAttribute('aria-hidden', 'true');
+      }
+      if (authGate) {
+        authGate.hidden = true;
+        authGate.setAttribute('aria-hidden', 'true');
+      }
+      if (landing) {
+        landing.hidden = true;
+        landing.setAttribute('aria-hidden', 'true');
+      }
+      if (dashboard) {
+        dashboard.classList.add('is-visible');
+        dashboard.removeAttribute('aria-hidden');
+      }
     }
 
     function revealSpecialHint() {
@@ -184,7 +339,6 @@
         landing.removeAttribute('aria-hidden');
       }
 
-      tracker.trackLandingEntry();
       authGate.classList.add('is-unlocking');
 
       const unlockDelay = reduceMotion ? 0 : 850;
@@ -195,37 +349,233 @@
       }, unlockDelay);
     }
 
+    function setButtonLoading(btn, isLoading, loadingText, defaultText) {
+      if (!btn) return;
+      btn.disabled = isLoading;
+      const label = btn.querySelector('span:first-child');
+      if (label) label.textContent = isLoading ? loadingText : defaultText;
+    }
+
+    async function sendOtpRequest(targetEmail, triggerButton, defaultBtnLabel) {
+      if (isEmailPending) return;
+      isEmailPending = true;
+      hideEmailFeedback();
+      setButtonLoading(triggerButton, true, 'Sending...', defaultBtnLabel);
+
+      try {
+        const res = await fetch('/api/otp/send', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: targetEmail })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ownerBypass) {
+          openWebsiteDirectlyForOwner();
+          return;
+        }
+
+        if (!res.ok) {
+          showEmailError(data.error || 'Could not send verification code.');
+          if (emailInput && emailStep && !emailStep.hidden) {
+            emailInput.classList.add('has-error');
+          }
+          if (data.retryAfterSeconds) {
+            startResendCountdown(data.retryAfterSeconds);
+          }
+          return;
+        }
+
+        pendingEmail = data.email || targetEmail.toLowerCase();
+        if (otpTargetEmail) otpTargetEmail.textContent = pendingEmail;
+        if (emailStep) emailStep.hidden = true;
+        if (otpStep) otpStep.hidden = false;
+        if (otpInput) {
+          otpInput.value = '';
+          setTimeout(() => {
+            try { otpInput.focus(); } catch (e) {}
+          }, 50);
+        }
+        startResendCountdown(data.cooldownSeconds || 60);
+        showEmailInfo('A 6-digit code has been sent. It expires in 5 minutes.');
+      } catch (err) {
+        showEmailError('Network error while sending code. Please check your connection.');
+      } finally {
+        isEmailPending = false;
+        setButtonLoading(triggerButton, false, 'Sending...', defaultBtnLabel);
+      }
+    }
+
+    if (emailForm && emailInput) {
+      emailInput.addEventListener('input', hideEmailFeedback);
+      emailForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = emailInput.value.trim();
+        if (!raw) {
+          showEmailError('Please enter your email address.');
+          emailInput.classList.add('has-error');
+          return;
+        }
+        sendOtpRequest(raw, emailSubmit, 'Continue');
+      });
+    }
+
+    if (otpForm && otpInput) {
+      otpInput.addEventListener('input', hideEmailFeedback);
+      otpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isOtpPending) return;
+
+        const code = otpInput.value.trim();
+        if (!/^\d{6}$/.test(code)) {
+          showEmailError('Please enter the 6-digit verification code.');
+          otpInput.classList.add('has-error');
+          return;
+        }
+
+        isOtpPending = true;
+        hideEmailFeedback();
+        setButtonLoading(otpSubmit, true, 'Verifying...', 'Verify');
+
+        try {
+          const res = await fetch('/api/otp/verify', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: pendingEmail,
+              otp: code,
+              timezone: getTimezone()
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok) {
+            showEmailError(data.error || 'Invalid verification code.');
+            otpInput.classList.add('has-error');
+            return;
+          }
+
+          stopResendCountdown();
+          if (emailGate) {
+            emailGate.classList.add('is-unlocking');
+            const transitionDelay = reduceMotion ? 0 : 420;
+            setTimeout(() => {
+              showPasswordGateScreen();
+            }, transitionDelay);
+          } else {
+            showPasswordGateScreen();
+          }
+        } catch (err) {
+          showEmailError('Network error while verifying code. Please try again.');
+        } finally {
+          isOtpPending = false;
+          setButtonLoading(otpSubmit, false, 'Verifying...', 'Verify');
+        }
+      });
+    }
+
+    if (otpResendBtn) {
+      otpResendBtn.addEventListener('click', () => {
+        if (!pendingEmail || resendRemaining > 0) return;
+        sendOtpRequest(pendingEmail, otpResendBtn, 'Resend code');
+      });
+    }
+
+    if (otpChangeEmailBtn) {
+      otpChangeEmailBtn.addEventListener('click', () => {
+        stopResendCountdown();
+        hideEmailFeedback();
+        if (otpStep) otpStep.hidden = true;
+        if (emailStep) emailStep.hidden = false;
+        if (emailInput) emailInput.focus();
+      });
+    }
+
     authInput.addEventListener('input', () => {
       authInput.classList.remove('has-error');
     });
 
-    authForm.addEventListener('submit', (e) => {
+    authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (isUnlocked) return;
+      if (isUnlocked || isPasswordPending) return;
 
       const entered = authInput.value.trim();
-
-      if (entered === CORRECT_CODE) {
-        unlockWebsite();
+      if (!entered) {
+        showErrorMessage("That doesn't seem right.");
         return;
       }
 
-      clearPendingHintTimer();
-      showErrorMessage("That doesn't seem right.");
-      authInput.value = '';
+      isPasswordPending = true;
+      setButtonLoading(authSubmit, true, 'Checking...', 'Unlock');
 
-      if (entered === SPECIAL_CODE) {
-        if (!hintRevealed) {
+      try {
+        const res = await fetch('/api/auth/password', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            password: entered,
+            timezone: getTimezone()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ownerBypass) {
+          openWebsiteDirectlyForOwner();
+          return;
+        }
+
+        if (res.ok) {
+          unlockWebsite();
+          return;
+        }
+
+        if (res.status === 401 && data.requiresEmailVerification) {
+          showEmailGateScreen();
+          showEmailError('Your verification session expired. Please verify your email again.');
+          return;
+        }
+
+        clearPendingHintTimer();
+        showErrorMessage(data.error || "That doesn't seem right.");
+        authInput.value = '';
+
+        if (data.specialHint && !hintRevealed) {
           hintTimer = setTimeout(() => {
             hintTimer = null;
             revealSpecialHint();
           }, HINT_DELAY_MS);
+        } else if (!hintRevealed && authHint) {
+          authHint.hidden = true;
+          authHint.classList.remove('is-visible');
         }
-      } else if (!hintRevealed && authHint) {
-        authHint.hidden = true;
-        authHint.classList.remove('is-visible');
+      } catch (err) {
+        showErrorMessage('Connection error. Please try again.');
+      } finally {
+        isPasswordPending = false;
+        if (!isUnlocked) {
+          setButtonLoading(authSubmit, false, 'Checking...', 'Unlock');
+        }
       }
     });
+
+    // Check existing 30-day session or owner session on startup
+    fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => res.json().catch(() => ({})))
+      .then((session) => {
+        if (session && session.skipPassword) {
+          openWebsiteDirectlyForOwner();
+        } else if (session && session.skipEmail) {
+          showPasswordGateScreen();
+        } else {
+          showEmailGateScreen();
+        }
+      })
+      .catch(() => {
+        showEmailGateScreen();
+      });
   }
 
   /**
@@ -1024,9 +1374,43 @@
     });
   }
 
+  function initMobileLayoutOffsets() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const rootEl = document.documentElement;
+    const mobileNav = document.querySelector('.mobile-nav');
+    const auidoxPlayer = document.getElementById('auidox-player');
+    if (!mobileNav && !auidoxPlayer) return;
+
+    function updateOffsets() {
+      if (mobileNav) {
+        const navRect = mobileNav.getBoundingClientRect();
+        if (navRect.height > 0) {
+          rootEl.style.setProperty('--mobile-nav-height', Math.ceil(navRect.height) + 'px');
+        }
+      }
+      if (auidoxPlayer) {
+        const playerRect = auidoxPlayer.getBoundingClientRect();
+        if (playerRect.height > 0) {
+          rootEl.style.setProperty('--auidox-player-height', Math.ceil(playerRect.height) + 'px');
+        }
+      }
+    }
+
+    updateOffsets();
+    window.addEventListener('resize', updateOffsets, { passive: true });
+    window.addEventListener('orientationchange', updateOffsets, { passive: true });
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(updateOffsets);
+      if (mobileNav) ro.observe(mobileNav);
+      if (auidoxPlayer) ro.observe(auidoxPlayer);
+    }
+  }
+
   function init() {
     initMotionPreference();
     registerServiceWorker();
+    initMobileLayoutOffsets();
     initAuthGate();
     initLanding();
     initMoodSection();

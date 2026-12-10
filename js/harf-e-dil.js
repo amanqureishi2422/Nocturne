@@ -214,6 +214,10 @@
 
     closeDetail();
 
+    if (root.NocturneTracking && typeof root.NocturneTracking.trackHarfEDilOpen === 'function') {
+      root.NocturneTracking.trackHarfEDilOpen();
+    }
+
     if (shouldScroll) {
       setTimeout(function () {
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -235,6 +239,9 @@
 
     if (willOpen) {
       closeDetail();
+      if (root.NocturneTracking && typeof root.NocturneTracking.trackHarfEDilOpen === 'function') {
+        root.NocturneTracking.trackHarfEDilOpen();
+      }
       setTimeout(function () {
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 60);

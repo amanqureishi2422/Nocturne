@@ -11,6 +11,40 @@ const url = require('url');
 const DEFAULT_PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 8080;
 const ROOT_DIR = __dirname;
 
+function loadDotEnv() {
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (!fs.existsSync(envPath)) return;
+  try {
+    const raw = fs.readFileSync(envPath, 'utf8');
+    raw.split(/\r?\n/).forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx <= 0) return;
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    });
+  } catch (e) {
+    console.warn('[Nocturne] Could not parse .env:', e.message);
+  }
+}
+
+loadDotEnv();
+
+const API_ROUTES = {
+  '/api/session': () => require('./api/session'),
+  '/api/otp/send': () => require('./api/otp/send'),
+  '/api/otp/verify': () => require('./api/otp/verify'),
+  '/api/auth/password': () => require('./api/auth/password'),
+  '/api/activity': () => require('./api/activity')
+};
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -37,6 +71,31 @@ function createServer(port) {
     // Parse URL and sanitize path
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     let pathname = decodeURIComponent(parsedUrl.pathname);
+
+    // Handle API routes locally using the same Vercel serverless handlers
+    if (pathname.startsWith('/api/')) {
+      const loader = API_ROUTES[pathname];
+      if (!loader) {
+        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'API endpoint not found.' }));
+        return;
+      }
+      Promise.resolve(loader()(req, res)).catch((err) => {
+        console.error('[Nocturne API Error]', err);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Internal server error.' }));
+        }
+      });
+      return;
+    }
+
+    // Never serve .env or private files as static assets
+    if (pathname.includes('/.env') || pathname.startsWith('/.git')) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('403 Forbidden');
+      return;
+    }
 
     // Default to index.html for root
     if (pathname === '/' || pathname === '') {

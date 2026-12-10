@@ -127,47 +127,63 @@
     return payload;
   }
 
+  function getDeviceTimezone() {
+    try {
+      if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      }
+    } catch (e) {}
+    return 'Asia/Kolkata';
+  }
+
+  async function sendBackendActivity(eventKey, detailsText) {
+    if (typeof fetch !== 'function') return null;
+    try {
+      const res = await fetch('/api/activity', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: eventKey,
+          timezone: getDeviceTimezone(),
+          details: detailsText || ''
+        })
+      });
+      if (!res.ok) return null;
+      return await res.json().catch(() => null);
+    } catch (err) {
+      return null;
+    }
+  }
+
   // Pre-bound convenience methods for required project events
   return {
     getDeviceId: getAnonymousDeviceId,
+    getTimezone: getDeviceTimezone,
     isConfigured: isEmailJsConfigured,
     track: track,
 
     // Specific event helpers
     trackLandingEntry: function () {
-      return track('website_entry', { section: 'Landing' });
+      return Promise.resolve(null);
     },
     trackStepInside: function () {
-      return track('step_inside_clicked', { section: 'Landing' });
+      return Promise.resolve(null);
     },
-    trackMoodSelected: function (moodName, moodData) {
-      return track('mood_selected', {
-        section: 'Your mood',
-        selected_mood: moodName,
-        media_id: (moodData && moodData.videoPath) ? moodData.videoPath : '',
-        notes: 'Mood selected'
-      });
+    trackMoodSelected: function (moodName) {
+      return sendBackendActivity('mood_selected', moodName || '');
     },
-    trackSongInteraction: function (songId) {
-      return track('song_interaction', {
-        section: 'My songs',
-        media_id: songId || 'collection_01',
-        notes: 'User tapped My Songs card'
-      });
+    trackSongInteraction: function () {
+      return Promise.resolve(null);
     },
-    trackVoiceNoteInteraction: function (noteId) {
-      return track('voice_note_interaction', {
-        section: 'Little Voice Notes',
-        media_id: noteId || 'collection_02',
-        notes: 'User tapped Voice Notes card'
-      });
+    trackVoiceNoteInteraction: function () {
+      return Promise.resolve(null);
     },
-    trackSleepInteraction: function (sleepId) {
-      return track('sleep_interaction', {
-        section: "Can't sleep?",
-        media_id: sleepId || 'collection_03_night',
-        notes: 'User tapped Sleep-time card'
-      });
+    trackSleepInteraction: function () {
+      return sendBackendActivity('unable_to_sleep', 'Unable to Sleep');
+    },
+    trackHarfEDilOpen: function () {
+      return sendBackendActivity('harf_e_dil', 'Harf-e-Dil');
     }
   };
 });

@@ -9,7 +9,7 @@
 
 'use strict';
 
-const SHELL_CACHE = 'nocturne-shell-v1';
+const SHELL_CACHE = 'nocturne-shell-v5';
 const VIDEO_CACHE = 'nocturne-videos-v1';
 
 const APP_SHELL_URLS = [
@@ -164,6 +164,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never cache or intercept authentication, OTP, session, or activity API calls
+  if (url.pathname.startsWith('/api/')) return;
 
   // Audio remains completely untouched (direct play, never cached by SW)
   if (isAudioRequest(url.pathname)) return;

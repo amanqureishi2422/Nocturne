@@ -126,7 +126,8 @@ svg {
    Authentication / Entry Gate — Private Midnight Romance Entrance
    ========================================================================== */
 
-#auth-gate {
+#auth-gate,
+#email-gate {
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -148,7 +149,12 @@ svg {
   transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.85s ease, transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-#auth-gate::before {
+#email-gate {
+  z-index: 210;
+}
+
+#auth-gate::before,
+#email-gate::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -159,7 +165,8 @@ svg {
   mix-blend-mode: soft-light;
 }
 
-#auth-gate::after {
+#auth-gate::after,
+#email-gate::after {
   content: "";
   position: absolute;
   inset: 18px;
@@ -168,15 +175,96 @@ svg {
   border: 1px solid rgba(242, 232, 223, 0.065);
 }
 
-#auth-gate.is-unlocking {
+#auth-gate.is-unlocking,
+#email-gate.is-unlocking {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: scale(1.02);
 }
 
-#auth-gate[hidden] {
+#auth-gate[hidden],
+#email-gate[hidden],
+#email-step[hidden],
+#otp-step[hidden] {
   display: none !important;
+}
+
+.auth-form-wide {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.auth-form-wide .auth-field {
+  width: 100%;
+  max-width: 360px;
+}
+
+.auth-input.auth-input-email {
+  letter-spacing: 0.02em;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  padding: 12px 18px;
+}
+
+.auth-input.auth-input-email::placeholder {
+  letter-spacing: 0.04em;
+  font-size: 13.5px;
+}
+
+.auth-input.auth-input-otp {
+  letter-spacing: 0.36em;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5ecdf;
+  -webkit-box-shadow: 0 0 0 1000px #24161b inset;
+  caret-color: #f5ecdf;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.email-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.email-secondary-btn {
+  background: transparent;
+  border: none;
+  color: var(--amber-light);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 8px 6px;
+  min-height: 40px;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.email-secondary-btn:hover:not(:disabled),
+.email-secondary-btn:focus-visible:not(:disabled) {
+  color: var(--ivory);
+  outline: none;
+}
+
+.email-secondary-btn:disabled {
+  color: var(--muted-dim);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.email-actions-sep {
+  color: var(--muted-dim);
+  font-size: 12px;
 }
 
 .auth-ambient {
@@ -3207,12 +3295,18 @@ svg {
     padding: 12px 14px;
   }
 
-  /* Footer space to prevent overlap with fixed bottom navigation */
-  .footer {
-    padding-bottom: calc(96px + var(--safe-bottom));
+  /* Dynamic fallback heights (overridden live by ResizeObserver on mobile) */
+  :root {
+    --mobile-nav-height: calc(116px + var(--safe-bottom));
+    --auidox-player-height: 168px;
   }
 
-  /* Mobile Bottom Navigation (5 items) */
+  /* Footer space to prevent overlap with fixed bottom navigation */
+  .footer {
+    padding-bottom: calc(var(--mobile-nav-height) + 24px);
+  }
+
+  /* Mobile Bottom Navigation */
   .mobile-nav {
     position: fixed;
     z-index: 90;
@@ -3235,16 +3329,17 @@ svg {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    font-size: 9px;
+    gap: 4px;
+    font-size: 10.5px;
     letter-spacing: 0.2px;
-    padding: 6px 2px;
-    min-height: 48px;
+    line-height: 1.15;
+    padding: 7px 2px;
+    min-height: 50px;
     transition: color 0.2s;
   }
 
   .mobile-nav a span {
-    font-size: 17px;
+    font-size: 20px;
     line-height: 1.1;
   }
 
@@ -3258,7 +3353,7 @@ svg {
   }
 
   .toast {
-    bottom: calc(75px + var(--safe-bottom));
+    bottom: calc(var(--mobile-nav-height) + 12px);
   }
 
   /* Mobile Auidox Docking — Floats cleanly above .mobile-nav without overlap */
@@ -3266,8 +3361,10 @@ svg {
     left: 12px;
     right: 12px;
     width: auto;
-    bottom: calc(64px + var(--safe-bottom) + 8px);
-    transform: translateY(140%);
+    bottom: calc(var(--mobile-nav-height) + 10px);
+    max-height: calc(100dvh - var(--mobile-nav-height) - 20px);
+    overflow-y: auto;
+    transform: translateY(150%);
     padding: 12px 14px 14px;
     border-radius: 14px;
   }
@@ -3278,11 +3375,11 @@ svg {
 
   /* When player is active on mobile, lift toast and adjust footer */
   body.auidox-active .toast {
-    bottom: calc(180px + var(--safe-bottom));
+    bottom: calc(var(--mobile-nav-height) + var(--auidox-player-height) + 18px);
   }
 
   body.auidox-active .footer {
-    padding-bottom: calc(190px + var(--safe-bottom));
+    padding-bottom: calc(var(--mobile-nav-height) + var(--auidox-player-height) + 28px);
   }
 }
 
@@ -3350,11 +3447,12 @@ svg {
   }
 
   .mobile-nav a {
-    font-size: 8.5px;
+    font-size: 9.5px;
+    gap: 4px;
   }
 
   .mobile-nav a span {
-    font-size: 15px;
+    font-size: 18px;
   }
 }
 

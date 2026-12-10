@@ -9,6 +9,12 @@
   flex-direction: column;
 }
 
+#bonus-entry-card {
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 18px;
+}
+
 .bonus-panel {
   margin-top: 22px;
   border: 1px solid var(--line);
@@ -618,7 +624,6 @@
   .mobile-nav a {
     flex-shrink: 0;
     min-width: 56px;
-    font-size: 9px;
   }
 }
 

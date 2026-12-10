@@ -34,9 +34,72 @@
 <body>
 
   <!-- =========================================================================
-       0. AUTHENTICATION / ENTRY GATE — Private Midnight Romance Entrance
+       0A. EMAIL VERIFICATION GATE — Step 1 (Email + 6-Digit OTP)
        ========================================================================= -->
-  <section id="auth-gate" aria-label="Private entrance">
+  <section id="email-gate" aria-label="Email verification" hidden aria-hidden="true">
+    <div class="auth-ambient" aria-hidden="true"></div>
+    <div class="auth-stage">
+      <div class="auth-crest" aria-hidden="true">
+        <span class="auth-crest-ring"></span>
+        <span class="auth-crest-core"></span>
+      </div>
+
+      <div id="email-step">
+        <div class="auth-kicker">Private Entrance</div>
+        <h1 class="auth-headline">Verify your <em>email.</em></h1>
+        <p class="auth-subtitle">Enter your email address to receive a one-time verification code.</p>
+
+        <form class="auth-form auth-form-wide" id="email-form" novalidate>
+          <div class="auth-field">
+            <label class="sr-only" for="email-input">Email address</label>
+            <input class="auth-input auth-input-email" id="email-input" type="text" inputmode="email"
+              autocomplete="email" placeholder="you@example.com" aria-describedby="email-error" />
+          </div>
+          <button class="auth-submit" id="email-submit" type="submit">
+            <span>Continue</span>
+            <span class="enter-arrow" aria-hidden="true">↗</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="otp-step" hidden>
+        <div class="auth-kicker">Verification Code</div>
+        <h1 class="auth-headline">Check your <em>inbox.</em></h1>
+        <p class="auth-subtitle" id="otp-subtitle">
+          Enter the 6-digit code sent to <span id="otp-target-email"></span>.
+        </p>
+
+        <form class="auth-form" id="otp-form" novalidate>
+          <div class="auth-field">
+            <label class="sr-only" for="otp-input">6-digit verification code</label>
+            <input class="auth-input auth-input-otp" id="otp-input" type="text" inputmode="numeric"
+              pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••"
+              aria-describedby="email-error" />
+          </div>
+          <button class="auth-submit" id="otp-submit" type="submit">
+            <span>Verify</span>
+            <span class="enter-arrow" aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <div class="email-otp-actions">
+          <button class="email-secondary-btn" id="otp-resend-btn" type="button">Resend code</button>
+          <span class="email-actions-sep" aria-hidden="true">·</span>
+          <button class="email-secondary-btn" id="otp-change-email-btn" type="button">Change email</button>
+        </div>
+      </div>
+
+      <div class="auth-feedback" aria-live="polite">
+        <p class="auth-error" id="email-error" role="status" hidden></p>
+        <p class="auth-hint is-visible" id="email-info" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       0B. AUTHENTICATION / ENTRY GATE — Private Midnight Romance Entrance
+       ========================================================================= -->
+  <section id="auth-gate" aria-label="Private entrance" hidden aria-hidden="true">
     <div class="auth-ambient" aria-hidden="true"></div>
     <div class="auth-stage">
       <div class="auth-crest" aria-hidden="true">
@@ -538,7 +601,7 @@
       <section class="section section-anchor" id="bonus" aria-label="Bonus">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Something extra</div>
+            <div class="eyebrow">And a little more, just because.</div>
             <h2>Bonus</h2>
           </div>
           <p class="section-sub">A quiet space for remembrance, at your own unhurried pace.</p>
@@ -558,7 +621,6 @@
           </div>
           <div>
             <h3>A quiet corner for dhikr.</h3>
-            <p>Choose Astaghfirullah or SubhanAllah when you're ready.</p>
             <div class="card-link"><span id="bonus-card-link-text">Open bonus</span> <span aria-hidden="true">↗</span>
             </div>
           </div>
@@ -672,8 +734,8 @@
             <span class="feature-number">DUAS · COLLECTION</span>
           </div>
           <div>
-            <h3>Words to hold close.</h3>
-            <p>A quiet collection of duas with their meaning.</p>
+            <h3>For the moments you need a dua.</h3>
+            <p>Some beautiful duas, their meanings, and a little time to yourself.</p>
             <div class="card-link"><span id="supplications-card-link-text">Open supplications</span> <span
                 aria-hidden="true">↗</span></div>
           </div>
