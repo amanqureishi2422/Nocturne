@@ -100,9 +100,16 @@
     const dashboard = document.querySelector('.site');
     const landingNotice = document.getElementById('landing-notice');
     const landingNoticeDismiss = document.getElementById('landing-notice-dismiss');
+    const offlineGate = document.getElementById('offline-gate');
+    const offlineRetryBtn = document.getElementById('offline-retry-btn');
     const offlineAuth = typeof window !== 'undefined' ? window.NocturneOfflineAuth : null;
+    const pwaManager = typeof window !== 'undefined' ? window.NocturnePwaManager : null;
     let landingNoticeShown = false;
-    let onlineRevalidationAttached = false;
+    let offlineRetryPending = false;
+
+    function getJsonHeaders() {
+      return { 'Content-Type': 'application/json' };
+    }
 
     function getTimezone() {
       if (tracker && typeof tracker.getTimezone === 'function') {
@@ -244,7 +251,32 @@
       }, 1000);
     }
 
+    function hideOfflineGateScreen() {
+      if (offlineGate) {
+        offlineGate.hidden = true;
+        offlineGate.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    function showOfflineGateScreen() {
+      stopResendCountdown();
+      hideEmailFeedback();
+      if (emailGate) {
+        emailGate.hidden = true;
+        emailGate.setAttribute('aria-hidden', 'true');
+      }
+      if (authGate) {
+        authGate.hidden = true;
+        authGate.setAttribute('aria-hidden', 'true');
+      }
+      if (offlineGate) {
+        offlineGate.hidden = false;
+        offlineGate.removeAttribute('aria-hidden');
+      }
+    }
+
     function showEmailGateScreen() {
+      hideOfflineGateScreen();
       stopResendCountdown();
       hideEmailFeedback();
       if (authGate) {
@@ -265,6 +297,7 @@
     }
 
     function showPasswordGateScreen() {
+      hideOfflineGateScreen();
       if (emailGate) {
         emailGate.hidden = true;
         emailGate.setAttribute('aria-hidden', 'true');
@@ -402,16 +435,23 @@
         const res = await fetch('/api/otp/send', {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getJsonHeaders(),
           body: JSON.stringify({ email: targetEmail })
         });
         const data = await res.json().catch(() => ({}));
 
         if (res.ok && data.ownerBypass) {
-          if (data.offlineTicket && offlineAuth) {
-            offlineAuth.saveTicket(data.offlineTicket);
+          // Owner code bypasses email OTP only — always proceed to password gate
+          stopResendCountdown();
+          if (emailGate) {
+            emailGate.classList.add('is-unlocking');
+            const transitionDelay = reduceMotion ? 0 : 420;
+            setTimeout(() => {
+              showPasswordGateScreen();
+            }, transitionDelay);
+          } else {
+            showPasswordGateScreen();
           }
-          openWebsiteDirectlyForOwner();
           return;
         }
 
@@ -481,7 +521,7 @@
           const res = await fetch('/api/otp/verify', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getJsonHeaders(),
             body: JSON.stringify({
               email: pendingEmail,
               otp: code,
@@ -553,21 +593,13 @@
         const res = await fetch('/api/auth/password', {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getJsonHeaders(),
           body: JSON.stringify({
             password: entered,
             timezone: getTimezone()
           })
         });
         const data = await res.json().catch(() => ({}));
-
-        if (res.ok && data.ownerBypass) {
-          if (data.offlineTicket && offlineAuth) {
-            offlineAuth.saveTicket(data.offlineTicket);
-          }
-          openWebsiteDirectlyForOwner();
-          return;
-        }
 
         if (res.ok) {
           if (data.offlineTicket && offlineAuth) {
@@ -606,46 +638,95 @@
       }
     });
 
-    // Check existing 30-day session or owner session on startup
-    let serverResponded = false;
-    fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
-      .then((res) => {
-        serverResponded = true;
-        if (!res.ok) throw new Error('Session check returned ' + res.status);
-        return res.json();
+    function checkStartupSession() {
+      if (offlineRetryPending) return;
+      offlineRetryPending = true;
+      let serverResponded = false;
+
+      fetch('/api/session', {
+        credentials: 'same-origin',
+        cache: 'no-store'
       })
-      .then((session) => {
-        if (offlineAuth) offlineAuth.setOfflineMode(false);
-        if (session && session.skipPassword) {
-          if (session.offlineTicket && offlineAuth) {
-            offlineAuth.saveTicket(session.offlineTicket);
-          }
-          openWebsiteDirectlyForOwner();
-        } else if (session && session.skipEmail) {
-          showPasswordGateScreen();
-        } else {
-          if (offlineAuth) offlineAuth.clearTicket();
-          showEmailGateScreen();
-        }
-      })
-      .catch(() => {
-        // Never fall back to offline ticket if the server actually responded with an error
-        if (serverResponded || !offlineAuth) {
-          showEmailGateScreen();
-          return;
-        }
-        // Network unavailable (offline): verify locally stored asymmetric offline ticket
-        offlineAuth.verifyStoredTicket().then((res) => {
-          if (res && res.valid) {
-            openWebsiteForOfflineAccess();
+        .then((res) => {
+          serverResponded = true;
+          if (!res.ok) throw new Error('Session check returned ' + res.status);
+          return res.json();
+        })
+        .then((session) => {
+          if (offlineAuth) offlineAuth.setOfflineMode(false);
+          if (session && session.skipEmail) {
+            // Password gate is ALWAYS required on every fresh launch
+            showPasswordGateScreen();
           } else {
+            if (offlineAuth) offlineAuth.clearTicket();
             showEmailGateScreen();
-            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-              showEmailError('You are offline. Connect to the internet to verify your access.');
-            }
           }
+        })
+        .catch(() => {
+          if (serverResponded) {
+            showEmailGateScreen();
+            return;
+          }
+          // Fresh launch without internet -> show dedicated You're Offline notice (never skip password)
+          showOfflineGateScreen();
+        })
+        .finally(() => {
+          offlineRetryPending = false;
         });
+    }
+
+    function startAuthStartup() {
+      const isFreshInstall = Boolean(
+        pwaManager &&
+        typeof pwaManager.isStandalone === 'function' &&
+        pwaManager.isStandalone() &&
+        typeof pwaManager.consumeFreshInstallFlag === 'function' &&
+        pwaManager.consumeFreshInstallFlag()
+      );
+
+      if (isFreshInstall) {
+        fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' })
+          .catch(() => {})
+          .finally(() => checkStartupSession());
+        return;
+      }
+
+      checkStartupSession();
+    }
+
+    if (offlineRetryBtn) {
+      offlineRetryBtn.addEventListener('click', () => {
+        checkStartupSession();
       });
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        if (offlineGate && !offlineGate.hidden && !isUnlocked) {
+          checkStartupSession();
+        }
+      });
+
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && !isUnlocked) {
+          if (dashboard) {
+            dashboard.classList.remove('is-visible');
+            dashboard.setAttribute('aria-hidden', 'true');
+          }
+          checkStartupSession();
+        }
+      });
+    }
+
+    if (
+      pwaManager &&
+      typeof pwaManager.isPreLoginInstallMode === 'function' &&
+      pwaManager.isPreLoginInstallMode()
+    ) {
+      pwaManager.showPreLoginInstallGate(startAuthStartup);
+    } else {
+      startAuthStartup();
+    }
   }
 
   /**

@@ -34,6 +34,70 @@
 <body>
 
   <!-- =========================================================================
+       0. PRE-LOGIN PWA INSTALL SCREEN (only when ?install=1 on dedicated PWA origin)
+       ========================================================================= -->
+  <section id="pwa-install-gate" aria-label="Install Nocturne" hidden aria-hidden="true">
+    <div class="auth-ambient" aria-hidden="true"></div>
+    <div class="auth-stage">
+      <div class="auth-crest" aria-hidden="true">
+        <span class="auth-crest-ring"></span>
+        <span class="auth-crest-core"></span>
+      </div>
+
+      <div class="auth-kicker">Nocturne App</div>
+      <h1 class="auth-headline">Install <em>Nocturne.</em></h1>
+      <p class="auth-subtitle">
+        Add Nocturne to your home screen for offline listening, saved videos, and a private app experience.
+      </p>
+
+      <div class="pwa-gate-actions">
+        <button class="auth-submit" id="pwa-gate-install-btn" type="button">
+          <span>Install Nocturne</span>
+          <span class="enter-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="email-secondary-btn" id="pwa-gate-continue-btn" type="button">
+          Continue in browser
+        </button>
+      </div>
+
+      <div class="auth-feedback" aria-live="polite">
+        <p class="auth-hint is-visible" id="pwa-gate-note" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       0-OFFLINE. OFFLINE NOTICE (Fresh launch without internet)
+       ========================================================================= -->
+  <section id="offline-gate" aria-label="Offline notice" hidden aria-hidden="true">
+    <div class="auth-ambient" aria-hidden="true"></div>
+    <div class="auth-stage">
+      <div class="auth-crest" aria-hidden="true">
+        <span class="auth-crest-ring"></span>
+        <span class="auth-crest-core"></span>
+      </div>
+
+      <div class="auth-kicker">Connection Required</div>
+      <h1 class="auth-headline">You&rsquo;re <em>Offline</em></h1>
+      <p class="auth-subtitle offline-subtitle">
+        Nocturne needs an internet connection to open.
+      </p>
+      <p class="auth-subtitle offline-subtitle">
+        Please connect to the internet to continue. Once you&rsquo;re in, your downloaded videos will remain available
+        offline, so you can enjoy them anytime.
+      </p>
+      <p class="offline-safe-note"><strong>Your saved videos are safe.</strong></p>
+
+      <div class="pwa-gate-actions">
+        <button class="auth-submit" id="offline-retry-btn" type="button">
+          <span>Try again</span>
+          <span class="enter-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
        0A. EMAIL VERIFICATION GATE — Step 1 (Email + 6-Digit OTP)
        ========================================================================= -->
   <section id="email-gate" aria-label="Email verification" hidden aria-hidden="true">

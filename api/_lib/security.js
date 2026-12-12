@@ -8,8 +8,9 @@ const crypto = require('crypto');
 const redis = require('./redis');
 
 const SESSION_COOKIE_NAME = 'nocturne_sid';
-const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
-const OWNER_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days (website)
+const OWNER_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days (website owner)
+const PWA_SESSION_TTL_SECONDS = 400 * 24 * 60 * 60; // 400 days sliding TTL (Chrome cookie cap)
 
 function getSessionSecret() {
   const secret = (process.env.SESSION_SECRET || '').trim();
@@ -142,23 +143,92 @@ async function getSessionFromRequest(req) {
     await redis.del(`nocturne:sess:${sessionId}`).catch(() => {});
     return null;
   }
+
+  // Strictly bind session context to the current request host context
+  const requestContext = getContextFromRequest(req);
+  const sessionContext = session.context === 'pwa' ? 'pwa' : 'web';
+  if (sessionContext !== requestContext) {
+    return null;
+  }
+
   return session;
 }
 
-async function createSession({ email, role }) {
+function getTrustedPwaHost() {
+  const rawOrigin = (process.env.NOCTURNE_PWA_ORIGIN || '').trim();
+  const rawHost = (process.env.NOCTURNE_PWA_HOST || '').trim().toLowerCase();
+  if (rawHost) return rawHost;
+  if (!rawOrigin) return '';
+  try {
+    return new URL(rawOrigin).host.toLowerCase();
+  } catch (e) {
+    return '';
+  }
+}
+
+function getValidatedRequestHost(req) {
+  if (!req || !req.headers || typeof req.headers.host !== 'string') return '';
+  return req.headers.host.trim().toLowerCase();
+}
+
+function isOriginAllowed(req) {
+  if (!req || !req.headers) return true;
+  const method = String(req.method || 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+  const originHeader = req.headers.origin;
+  if (!originHeader || typeof originHeader !== 'string') return true;
+  const reqHost = getValidatedRequestHost(req);
+  if (!reqHost) return false;
+  try {
+    return new URL(originHeader).host.toLowerCase() === reqHost;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getContextFromRequest(req) {
+  const pwaHost = getTrustedPwaHost();
+  const reqHost = getValidatedRequestHost(req);
+  if (!pwaHost || !reqHost) return 'web';
+  return reqHost === pwaHost ? 'pwa' : 'web';
+}
+
+function getTtlForSession(role, context) {
+  if (context === 'pwa') return PWA_SESSION_TTL_SECONDS;
+  return role === 'owner' ? OWNER_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS;
+}
+
+async function createSession({ email, role, context }) {
   const sessionId = crypto.randomBytes(24).toString('hex');
-  const ttlSeconds = role === 'owner' ? OWNER_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS;
+  const cleanRole = role === 'owner' ? 'owner' : 'user';
+  const cleanContext = context === 'pwa' ? 'pwa' : 'web';
+  const ttlSeconds = getTtlForSession(cleanRole, cleanContext);
   const now = Date.now();
   const session = {
     id: sessionId,
     email: email || '',
-    role: role === 'owner' ? 'owner' : 'user',
+    role: cleanRole,
+    context: cleanContext,
     verifiedAt: now,
     expiresAt: now + ttlSeconds * 1000
   };
   await redis.setJson(`nocturne:sess:${sessionId}`, session, ttlSeconds);
   const signedToken = signSessionId(sessionId);
   return { session, signedToken, ttlSeconds };
+}
+
+async function renewSession(session) {
+  if (!session || !session.id) return null;
+  const ttlSeconds = getTtlForSession(session.role, session.context);
+  const updated = Object.assign({}, session, {
+    expiresAt: Date.now() + ttlSeconds * 1000
+  });
+  await redis.setJson(`nocturne:sess:${session.id}`, updated, ttlSeconds);
+  return {
+    session: updated,
+    signedToken: signSessionId(session.id),
+    ttlSeconds
+  };
 }
 
 function readJsonBody(req) {
@@ -207,8 +277,12 @@ function sendJson(res, statusCode, payload, extraHeaders) {
 module.exports = {
   SESSION_TTL_SECONDS,
   OWNER_SESSION_TTL_SECONDS,
+  PWA_SESSION_TTL_SECONDS,
   isSecureRequest,
   getClientIp,
+  getTrustedPwaHost,
+  isOriginAllowed,
+  getContextFromRequest,
   buildSessionCookie,
   buildClearCookie,
   generateOtp,
@@ -216,6 +290,7 @@ module.exports = {
   timingSafeEqualString,
   getSessionFromRequest,
   createSession,
+  renewSession,
   readJsonBody,
   sendJson
 };

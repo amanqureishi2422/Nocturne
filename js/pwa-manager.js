@@ -1,10 +1,13 @@
 /**
  * NOCTURNE — PWA Install Prompt & Controlled Update Manager
  *
- * - Captures `beforeinstallprompt` and shows a Midnight Romance install prompt
- *   on the dashboard when running in Chrome (never inside standalone PWA).
- * - Monitors Service Worker updates safely without interrupting active sessions,
- *   downloads, or media playback, and reloads once after user clicks "Update Now".
+ * - Supports pre-login installation when `?install=1` is opened on the dedicated PWA origin.
+ * - Captures `beforeinstallprompt` and shows a Midnight Romance install popup
+ *   on the browser dashboard when not installed (never inside standalone PWA).
+ * - Tracks fresh installs via `appinstalled` so the first standalone launch
+ *   always requires fresh email verification (processed once).
+ * - Monitors Service Worker updates strictly inside the installed standalone PWA
+ *   (never on the regular website) and reloads once when user clicks "Update Now".
  */
 
 (function (root) {
@@ -12,14 +15,15 @@
 
   var DISMISS_KEY = 'nocturne_pwa_install_dismissed_at';
   var INSTALLED_KEY = 'nocturne_pwa_installed';
+  var FRESH_INSTALL_KEY = 'nocturne_pwa_fresh_install';
   var DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-  var UPDATE_LATER_MS = 30 * 60 * 1000; // 30 minutes
 
   var _deferredPrompt = null;
   var _registration = null;
   var _waitingWorker = null;
-  var _updateDeferredUntil = 0;
+  var _updateDeferredThisLaunch = false;
   var _reloadTriggered = false;
+  var _playbackListenersAttached = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -30,15 +34,43 @@
     return false;
   }
 
-  function isDashboardVisible() {
-    var site = document.querySelector('.site');
-    return Boolean(site && site.classList.contains('is-visible'));
-  }
-
   function getDedicatedOrigin() {
     var cfg = root.NocturneConfig || {};
     var pwa = cfg.pwa || {};
     return typeof pwa.dedicatedOrigin === 'string' ? pwa.dedicatedOrigin.trim().replace(/\/+$/, '') : '';
+  }
+
+  function isPwaContext() {
+    if (isStandalonePwa()) return true;
+    var dedicated = getDedicatedOrigin();
+    if (dedicated && typeof location !== 'undefined' && location.origin === dedicated) return true;
+    return false;
+  }
+
+  function isPreLoginInstallMode() {
+    if (isStandalonePwa() || typeof location === 'undefined') return false;
+    try {
+      var params = new URLSearchParams(location.search || '');
+      return params.get('install') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function consumeFreshInstallFlag() {
+    try {
+      var val = localStorage.getItem(FRESH_INSTALL_KEY);
+      if (val === '1') {
+        localStorage.removeItem(FRESH_INSTALL_KEY);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function isDashboardVisible() {
+    var site = document.querySelector('.site');
+    return Boolean(site && site.classList.contains('is-visible'));
   }
 
   function wasRecentlyDismissed() {
@@ -78,7 +110,6 @@
     return false;
   }
 
-  var _playbackListenersAttached = false;
   function attachPlaybackEndListeners() {
     if (_playbackListenersAttached || typeof document === 'undefined') return;
     _playbackListenersAttached = true;
@@ -108,7 +139,37 @@
     }
   }
 
-  /* ── Install Popup ──────────────────────────────────────────────────── */
+  /* ── Native Prompt Trigger ──────────────────────────────────────────── */
+  function triggerNativeInstall(fallbackNoteEl, onDone) {
+    if (_deferredPrompt && typeof _deferredPrompt.prompt === 'function') {
+      var promptEvent = _deferredPrompt;
+      _deferredPrompt = null;
+      promptEvent.prompt();
+      if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+        promptEvent.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
+          } else {
+            try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+          }
+          if (typeof onDone === 'function') onDone(choice);
+        }).catch(function () {
+          if (typeof onDone === 'function') onDone(null);
+        });
+      } else if (typeof onDone === 'function') {
+        onDone(null);
+      }
+      return true;
+    }
+
+    if (fallbackNoteEl) {
+      fallbackNoteEl.hidden = false;
+      fallbackNoteEl.textContent = "Tap your browser's Share or Menu icon, then choose 'Add to Home Screen' or 'Install app'.";
+    }
+    return false;
+  }
+
+  /* ── Install Popup & Pre-Login Install Screen ───────────────────────── */
   function hideInstallPopup() {
     var popup = $('pwa-install-popup');
     if (popup) popup.hidden = true;
@@ -117,15 +178,49 @@
   function maybeShowInstallPopup() {
     var popup = $('pwa-install-popup');
     if (!popup) return;
-    if (isStandalonePwa() || !isDashboardVisible() || wasRecentlyDismissed()) return;
+    if (isStandalonePwa() || isPreLoginInstallMode() || !isDashboardVisible() || wasRecentlyDismissed()) return;
 
     var dedicated = getDedicatedOrigin();
     var hasNativePrompt = Boolean(_deferredPrompt);
     var isCrossOriginInstall = Boolean(dedicated && typeof location !== 'undefined' && location.origin !== dedicated);
 
-    // Show if native prompt is ready, or dedicated PWA origin is configured, or on mobile/desktop browser fallback
     if (hasNativePrompt || isCrossOriginInstall || (typeof window !== 'undefined' && 'serviceWorker' in navigator)) {
       popup.hidden = false;
+    }
+  }
+
+  function showPreLoginInstallGate(onContinueToLogin) {
+    var gate = $('pwa-install-gate');
+    var gateBtn = $('pwa-gate-install-btn');
+    var continueBtn = $('pwa-gate-continue-btn');
+    var noteEl = $('pwa-gate-note');
+    if (!gate) {
+      if (typeof onContinueToLogin === 'function') onContinueToLogin();
+      return;
+    }
+
+    gate.hidden = false;
+    gate.removeAttribute('aria-hidden');
+
+    if (gateBtn && !gateBtn.dataset.bound) {
+      gateBtn.dataset.bound = '1';
+      gateBtn.addEventListener('click', function () {
+        triggerNativeInstall(noteEl, function (choice) {
+          if (choice && choice.outcome === 'accepted' && noteEl) {
+            noteEl.hidden = false;
+            noteEl.textContent = 'Nocturne is installing. Open it from your home screen once ready.';
+          }
+        });
+      });
+    }
+
+    if (continueBtn && !continueBtn.dataset.bound) {
+      continueBtn.dataset.bound = '1';
+      continueBtn.addEventListener('click', function () {
+        gate.hidden = true;
+        gate.setAttribute('aria-hidden', 'true');
+        if (typeof onContinueToLogin === 'function') onContinueToLogin();
+      });
     }
   }
 
@@ -143,7 +238,13 @@
 
       window.addEventListener('appinstalled', function () {
         _deferredPrompt = null;
-        try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
+        try {
+          localStorage.setItem(INSTALLED_KEY, '1');
+          // Mark fresh install ONLY from browser install flow, never inside an existing standalone PWA
+          if (!isStandalonePwa()) {
+            localStorage.setItem(FRESH_INSTALL_KEY, '1');
+          }
+        } catch (e) {}
         hideInstallPopup();
       });
     }
@@ -156,31 +257,9 @@
           hideInstallPopup();
           return;
         }
-
-        if (_deferredPrompt && typeof _deferredPrompt.prompt === 'function') {
-          var promptEvent = _deferredPrompt;
-          _deferredPrompt = null;
-          promptEvent.prompt();
-          if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
-            promptEvent.userChoice.then(function (choice) {
-              if (choice && choice.outcome === 'accepted') {
-                try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
-              } else {
-                try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
-              }
-              hideInstallPopup();
-            }).catch(hideInstallPopup);
-          } else {
-            hideInstallPopup();
-          }
-          return;
-        }
-
-        // Honest browser fallback when beforeinstallprompt is unavailable (e.g. iOS Safari / Firefox)
-        if (noteEl) {
-          noteEl.hidden = false;
-          noteEl.textContent = "Tap your browser's Share or Menu icon, then choose 'Add to Home Screen' or 'Install app'.";
-        }
+        triggerNativeInstall(noteEl, function () {
+          hideInstallPopup();
+        });
       });
     }
 
@@ -192,7 +271,7 @@
     }
   }
 
-  /* ── Controlled Service Worker Update Flow ──────────────────────────── */
+  /* ── Controlled Service Worker Update Flow (PWA-Only) ───────────────── */
   function hideUpdatePopup() {
     var popup = $('pwa-update-popup');
     if (popup) popup.hidden = true;
@@ -201,19 +280,20 @@
   function showUpdatePopup(worker) {
     if (!worker) return;
     _waitingWorker = worker;
+
+    // Strictly for the installed standalone PWA — never show on the regular website
+    if (!isStandalonePwa()) return;
+    if (_updateDeferredThisLaunch) return;
+
     attachPlaybackEndListeners();
 
-    if (Date.now() < _updateDeferredUntil) return;
-    if (!isDashboardVisible()) return;
     if (hasActiveDownload()) {
-      // Wait cleanly until active download finishes before prompting
       setTimeout(function () {
         if (_waitingWorker) showUpdatePopup(_waitingWorker);
       }, 3000);
       return;
     }
     if (isMediaPlaying()) {
-      // Defer prompting while audio or video is actively playing; re-checked on pause/ended
       return;
     }
 
@@ -231,31 +311,40 @@
     if (typeof window === 'undefined' || window.isSecureContext === false) return;
     if (!('serviceWorker' in navigator)) return;
 
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (_reloadTriggered) return;
-      _reloadTriggered = true;
-      window.location.reload();
-    });
+    if (isStandalonePwa()) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (_reloadTriggered) return;
+        _reloadTriggered = true;
+        window.location.reload();
+      });
+    }
 
     navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
       _registration = reg;
 
-      if (reg.waiting && navigator.serviceWorker.controller) {
-        showUpdatePopup(reg.waiting);
-      }
+      if (isStandalonePwa()) {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          showUpdatePopup(reg.waiting);
+        }
 
-      reg.addEventListener('updatefound', function () {
-        var newWorker = reg.installing;
-        if (!newWorker) return;
-        newWorker.addEventListener('statechange', function () {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            showUpdatePopup(newWorker);
-          }
+        // Proactively check for updates deployed while the PWA was closed
+        reg.update().catch(function () {});
+
+        reg.addEventListener('updatefound', function () {
+          var newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', function () {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdatePopup(newWorker);
+            }
+          });
         });
-      });
+      }
     }).catch(function (err) {
       console.warn('[Nocturne] Service worker registration failed:', err);
     });
+
+    if (!isStandalonePwa()) return;
 
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && _registration) {
@@ -295,7 +384,8 @@
 
     if (laterBtn) {
       laterBtn.addEventListener('click', function () {
-        _updateDeferredUntil = Date.now() + UPDATE_LATER_MS;
+        // Deferred in memory for this launch only; reappears on every fresh PWA launch while pending
+        _updateDeferredThisLaunch = true;
         hideUpdatePopup();
       });
     }
@@ -309,7 +399,7 @@
       if (isDashboardVisible()) {
         setTimeout(function () {
           maybeShowInstallPopup();
-          if (_waitingWorker) showUpdatePopup(_waitingWorker);
+          if (isStandalonePwa() && _waitingWorker) showUpdatePopup(_waitingWorker);
         }, 650);
       }
     });
@@ -330,6 +420,10 @@
 
   root.NocturnePwaManager = {
     isStandalone: isStandalonePwa,
+    isPwaContext: isPwaContext,
+    isPreLoginInstallMode: isPreLoginInstallMode,
+    consumeFreshInstallFlag: consumeFreshInstallFlag,
+    showPreLoginInstallGate: showPreLoginInstallGate,
     checkInstallPrompt: maybeShowInstallPopup
   };
 

@@ -27,6 +27,10 @@ module.exports = async function handler(req, res) {
     return security.sendJson(res, 405, { error: 'Method not allowed.' });
   }
 
+  if (!security.isOriginAllowed(req)) {
+    return security.sendJson(res, 403, { error: 'Forbidden origin.' });
+  }
+
   try {
     const session = await security.getSessionFromRequest(req);
     if (!session) {

@@ -21,6 +21,10 @@ module.exports = async function handler(req, res) {
     return security.sendJson(res, 405, { error: 'Method not allowed.' });
   }
 
+  if (!security.isOriginAllowed(req)) {
+    return security.sendJson(res, 403, { error: 'Forbidden origin.' });
+  }
+
   try {
     const body = await security.readJsonBody(req);
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -88,9 +92,11 @@ module.exports = async function handler(req, res) {
       redis.del(`nocturne:otp_cd:${email}`).catch(() => {})
     ]);
 
+    const context = security.getContextFromRequest(req);
     const { signedToken, ttlSeconds } = await security.createSession({
       email,
-      role: 'user'
+      role: 'user',
+      context
     });
 
     // Send "Email Verified" notification immediately after OTP verification

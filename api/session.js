@@ -24,23 +24,29 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      if (session.role === 'owner') {
-        return security.sendJson(res, 200, {
-          authenticated: true,
-          role: 'owner',
-          skipEmail: true,
-          skipPassword: true,
-          offlineTicket: offlineTicket.issueOfflineTicket('owner', req.headers && req.headers.host)
-        });
+      // Renew 400-day sliding TTL & cookie ONLY after confirming a valid PWA session
+      const headers = {};
+      if (session.context === 'pwa') {
+        const renewed = await security.renewSession(session);
+        if (renewed) {
+          headers['Set-Cookie'] = security.buildSessionCookie(renewed.signedToken, renewed.ttlSeconds, secure);
+        }
       }
 
-      return security.sendJson(res, 200, {
-        authenticated: true,
-        role: 'user',
-        email: session.email,
-        skipEmail: true,
-        skipPassword: false
-      });
+      // Always require 2208 password on every fresh launch (skipPassword is always false)
+      return security.sendJson(
+        res,
+        200,
+        {
+          authenticated: true,
+          role: session.role,
+          email: session.role === 'owner' ? '' : (session.email || ''),
+          context: session.context || 'web',
+          skipEmail: true,
+          skipPassword: false
+        },
+        headers
+      );
     } catch (err) {
       console.error('[Nocturne Session] Error checking session:', err.message);
       return security.sendJson(res, 500, {
@@ -51,6 +57,9 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'DELETE') {
+    if (!security.isOriginAllowed(req)) {
+      return security.sendJson(res, 403, { error: 'Forbidden origin.' });
+    }
     try {
       const session = await security.getSessionFromRequest(req);
       if (session && session.id) {

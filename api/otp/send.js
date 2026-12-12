@@ -13,7 +13,6 @@
 const redis = require('../_lib/redis');
 const security = require('../_lib/security');
 const emailjs = require('../_lib/emailjs');
-const offlineTicket = require('../_lib/offline-ticket');
 
 const OTP_TTL_SECONDS = 5 * 60; // 5 minutes
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -29,16 +28,22 @@ module.exports = async function handler(req, res) {
     return security.sendJson(res, 405, { error: 'Method not allowed.' });
   }
 
+  if (!security.isOriginAllowed(req)) {
+    return security.sendJson(res, 403, { error: 'Forbidden origin.' });
+  }
+
   try {
     const body = await security.readJsonBody(req);
     const rawInput = typeof body.email === 'string' ? body.email.trim() : '';
     const ownerCode = (process.env.NOCTURNE_OWNER_CODE || '').trim();
 
-    // Bravo 6 owner bypass if entered on the email screen
+    // Bravo 6 bypasses ONLY email/OTP verification; 2208 password is still required
     if (ownerCode && security.timingSafeEqualString(rawInput, ownerCode)) {
+      const context = security.getContextFromRequest(req);
       const { signedToken, ttlSeconds } = await security.createSession({
         email: '',
-        role: 'owner'
+        role: 'owner',
+        context
       });
       return security.sendJson(
         res,
@@ -46,7 +51,8 @@ module.exports = async function handler(req, res) {
         {
           ok: true,
           ownerBypass: true,
-          offlineTicket: offlineTicket.issueOfflineTicket('owner', req.headers && req.headers.host)
+          skipEmail: true,
+          skipPassword: false
         },
         { 'Set-Cookie': security.buildSessionCookie(signedToken, ttlSeconds, security.isSecureRequest(req)) }
       );
