@@ -543,6 +543,235 @@
     ]);
   }
 
+  function hasAnyActiveDownload() {
+    return Object.keys(_activeDownloads).length > 0 || Boolean(_activeQueue && _activeQueue.running);
+  }
+
+  /* ── Central Video Catalog & Sequential Bulk Queue ──────────────────── */
+  var _activeQueue = null;
+
+  function getCatalog() {
+    var cfg = root.NocturneConfig || {};
+    var items = [];
+    var seenIds = {};
+
+    if (cfg.moods && typeof cfg.moods === 'object') {
+      Object.keys(cfg.moods).forEach(function (key) {
+        var m = cfg.moods[key];
+        if (m && m.hasVideo && m.videoPath) {
+          var id = m.id || key;
+          if (!seenIds[id]) {
+            seenIds[id] = true;
+            items.push({
+              id: id,
+              moodId: m.id || key,
+              title: m.surah || m.label || id,
+              subtitle: m.ayat || m.label || '',
+              videoPath: m.videoPath,
+              fileName: extractFileName(m.videoPath),
+              aspectRatio: m.aspectRatio || '16/9'
+            });
+          }
+        }
+      });
+    }
+
+    if (Array.isArray(cfg.videos)) {
+      cfg.videos.forEach(function (v, idx) {
+        if (!v || !v.videoPath) return;
+        var id = v.id || ('video-' + (idx + 1));
+        if (!seenIds[id]) {
+          seenIds[id] = true;
+          items.push({
+            id: id,
+            moodId: v.moodId || null,
+            title: v.title || extractFileName(v.videoPath),
+            subtitle: v.subtitle || '',
+            videoPath: v.videoPath,
+            fileName: extractFileName(v.videoPath),
+            aspectRatio: v.aspectRatio || '16/9'
+          });
+        }
+      });
+    }
+
+    return items;
+  }
+
+  function verifyCatalog() {
+    var catalog = getCatalog();
+    return Promise.all(
+      catalog.map(function (item) {
+        return verifyVideo(item.id, item.videoPath).then(function (status) {
+          return { item: item, status: status };
+        });
+      })
+    );
+  }
+
+  function startBulkDownload(items, callbacks) {
+    callbacks = callbacks || {};
+    var onQueueUpdate = typeof callbacks.onQueueUpdate === 'function' ? callbacks.onQueueUpdate : function () {};
+    var onItemProgress = typeof callbacks.onItemProgress === 'function' ? callbacks.onItemProgress : function () {};
+
+    if (_activeQueue && _activeQueue.running) {
+      return _activeQueue.promise;
+    }
+
+    var list = Array.isArray(items) ? items.slice() : [];
+    var queue = {
+      running: true,
+      cancelled: false,
+      currentId: null,
+      states: {},
+      completed: 0,
+      total: list.length,
+      promise: null
+    };
+
+    list.forEach(function (it) {
+      queue.states[it.id] = {
+        status: 'pending',
+        fileName: it.fileName || extractFileName(it.videoPath),
+        error: '',
+        size: 0
+      };
+    });
+
+    _activeQueue = queue;
+
+    function emitQueue() {
+      onQueueUpdate({
+        running: queue.running,
+        cancelled: queue.cancelled,
+        completed: queue.completed,
+        total: queue.total,
+        currentId: queue.currentId,
+        states: Object.assign({}, queue.states)
+      });
+    }
+
+    emitQueue();
+
+    queue.promise = getStorageEstimate().then(function (est) {
+      if (est.supported && est.available <= 1024 * 1024) {
+        throw new Error('Device storage is nearly full. Free up space before downloading.');
+      }
+
+      var chain = Promise.resolve();
+      list.forEach(function (item) {
+        chain = chain.then(function () {
+          if (queue.cancelled) {
+            if (queue.states[item.id].status === 'pending') {
+              queue.states[item.id].status = 'cancelled';
+            }
+            return;
+          }
+
+          return verifyVideo(item.id, item.videoPath).then(function (status) {
+            if (queue.cancelled) {
+              queue.states[item.id].status = 'cancelled';
+              return;
+            }
+            if (status.downloaded) {
+              queue.states[item.id] = {
+                status: 'downloaded',
+                fileName: status.fileName,
+                error: '',
+                size: status.size
+              };
+              queue.completed += 1;
+              emitQueue();
+              return;
+            }
+
+            queue.currentId = item.id;
+            queue.states[item.id] = {
+              status: 'downloading',
+              fileName: item.fileName || extractFileName(item.videoPath),
+              error: '',
+              size: 0
+            };
+            emitQueue();
+
+            return downloadVideo({
+              id: item.id,
+              videoPath: item.videoPath,
+              onProgress: function (progress) {
+                onItemProgress(item.id, progress, {
+                  completed: queue.completed,
+                  total: queue.total
+                });
+              }
+            }).then(function (verified) {
+              queue.states[item.id] = {
+                status: 'downloaded',
+                fileName: verified.fileName,
+                error: '',
+                size: verified.size
+              };
+              queue.completed += 1;
+              emitQueue();
+            }).catch(function (err) {
+              if (err && err.isCancelled) {
+                queue.cancelled = true;
+                queue.states[item.id] = {
+                  status: 'cancelled',
+                  fileName: item.fileName,
+                  error: 'Cancelled',
+                  size: 0
+                };
+              } else {
+                queue.states[item.id] = {
+                  status: 'failed',
+                  fileName: item.fileName,
+                  error: (err && err.message) || 'Download failed.',
+                  size: 0
+                };
+              }
+              emitQueue();
+            });
+          });
+        });
+      });
+
+      return chain;
+    }).catch(function (err) {
+      list.forEach(function (item) {
+        if (queue.states[item.id].status === 'pending') {
+          queue.states[item.id] = {
+            status: 'failed',
+            fileName: item.fileName,
+            error: (err && err.message) || 'Download failed.',
+            size: 0
+          };
+        }
+      });
+    }).finally(function () {
+      queue.running = false;
+      queue.currentId = null;
+      emitQueue();
+      if (_activeQueue === queue) {
+        _activeQueue = null;
+      }
+    });
+
+    return queue.promise;
+  }
+
+  function cancelBulkDownload() {
+    if (!_activeQueue) return false;
+    _activeQueue.cancelled = true;
+    if (_activeQueue.currentId) {
+      cancelDownload(_activeQueue.currentId);
+    }
+    return true;
+  }
+
+  function isBulkDownloading() {
+    return Boolean(_activeQueue && _activeQueue.running);
+  }
+
   root.NocturneVideoCache = {
     isSupported: isSupported,
     getSupportStatus: getSupportStatus,
@@ -555,6 +784,12 @@
     downloadVideo: downloadVideo,
     cancelDownload: cancelDownload,
     getActiveDownload: getActiveDownload,
+    hasAnyActiveDownload: hasAnyActiveDownload,
+    getCatalog: getCatalog,
+    verifyCatalog: verifyCatalog,
+    startBulkDownload: startBulkDownload,
+    cancelBulkDownload: cancelBulkDownload,
+    isBulkDownloading: isBulkDownloading,
     getPlayableUrl: getPlayableUrl,
     removeVideo: removeVideo
   };

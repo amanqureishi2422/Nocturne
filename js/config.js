@@ -46,6 +46,16 @@
     },
 
     // =========================================================================
+    // 2B. PWA SEPARATE-ORIGIN CONFIGURATION (OPTIONAL)
+    // To isolate Chrome and installed PWA sessions completely, deploy a second
+    // Vercel domain/subdomain (e.g. "https://nocturne-pwa.vercel.app") from the
+    // same repo and paste its origin below. Leave "" for single-origin mode.
+    // =========================================================================
+    pwa: {
+      dedicatedOrigin: "https://nocturne-himself-h-pn9u.vercel.app"
+    },
+
+    // =========================================================================
     // 3. MOOD SELECTION & FUTURE VIDEO CONFIGURATION
     // When video files and exact Surah/Ayat references are provided in the future,
     // they will be mapped here.

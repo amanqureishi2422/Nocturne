@@ -1140,6 +1140,265 @@
         tracker.trackMoodSelected(moodId, moodData);
       });
     });
+
+    // Scalable Offline Video Library & Sequential Bulk Download UI
+    const libPanel = document.getElementById('video-library-panel');
+    const libSummary = document.getElementById('video-library-summary');
+    const libList = document.getElementById('video-catalog-list');
+    const bulkAllBtn = document.getElementById('video-bulk-all-btn');
+    const bulkSelectedBtn = document.getElementById('video-bulk-selected-btn');
+    const bulkCancelBtn = document.getElementById('video-bulk-cancel-btn');
+    const bulkOverall = document.getElementById('video-bulk-overall');
+    const bulkOverallLabel = document.getElementById('video-bulk-overall-label');
+    const bulkOverallPercent = document.getElementById('video-bulk-overall-percent');
+    const bulkOverallFill = document.getElementById('video-bulk-overall-fill');
+
+    if (libPanel && libList && videoCache && typeof videoCache.getCatalog === 'function') {
+      const selectedIds = new Set();
+      let catalogEntries = [];
+
+      function updateBulkActionButtons() {
+        const running = videoCache.isBulkDownloading();
+        if (bulkCancelBtn) bulkCancelBtn.hidden = !running;
+        if (bulkAllBtn) bulkAllBtn.disabled = running;
+        if (bulkSelectedBtn) {
+          bulkSelectedBtn.hidden = running || selectedIds.size === 0;
+          bulkSelectedBtn.textContent = `Download Selected (${selectedIds.size})`;
+        }
+      }
+
+      function renderCatalogRow(entry) {
+        const { item, status } = entry;
+        const row = document.createElement('div');
+        row.className = 'video-catalog-item';
+        row.setAttribute('data-video-id', item.id);
+
+        const left = document.createElement('div');
+        left.className = 'video-catalog-left';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'video-catalog-check';
+        checkbox.checked = selectedIds.has(item.id);
+        checkbox.disabled = Boolean(status.downloaded) || videoCache.isBulkDownloading();
+        checkbox.setAttribute('aria-label', `Select ${item.title}`);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) selectedIds.add(item.id);
+          else selectedIds.delete(item.id);
+          updateBulkActionButtons();
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'video-catalog-meta';
+
+        const title = document.createElement('strong');
+        title.className = 'video-catalog-title';
+        title.textContent = item.title;
+
+        const sub = document.createElement('span');
+        sub.className = 'video-catalog-sub';
+        sub.textContent = item.subtitle ? `${item.subtitle} · ${item.fileName}` : item.fileName;
+
+        const progWrap = document.createElement('div');
+        progWrap.className = 'video-catalog-progress';
+        progWrap.hidden = true;
+
+        const progText = document.createElement('span');
+        progText.className = 'video-catalog-sub';
+        progText.setAttribute('data-role', 'prog-text');
+
+        const progTrack = document.createElement('div');
+        progTrack.className = 'video-dl-track';
+        const progFill = document.createElement('div');
+        progFill.className = 'video-dl-fill';
+        progTrack.appendChild(progFill);
+
+        progWrap.appendChild(progText);
+        progWrap.appendChild(progTrack);
+
+        meta.appendChild(title);
+        meta.appendChild(sub);
+        meta.appendChild(progWrap);
+
+        left.appendChild(checkbox);
+        left.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'video-catalog-right';
+
+        const pill = document.createElement('span');
+        pill.className = 'video-status-pill' + (status.downloaded ? ' is-downloaded' : '');
+        pill.setAttribute('data-role', 'status-pill');
+        pill.textContent = status.downloaded ? 'Downloaded' : 'Not saved';
+
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.className = 'video-dl-btn video-dl-btn-ghost video-lib-btn';
+        actionBtn.setAttribute('data-role', 'action-btn');
+
+        if (status.downloaded) {
+          actionBtn.textContent = 'Play';
+          actionBtn.addEventListener('click', () => {
+            if (item.moodId) {
+              const card = document.querySelector(`.mood-card[data-mood="${item.moodId}"]`);
+              if (card) card.click();
+            }
+          });
+        } else {
+          actionBtn.textContent = 'Download';
+          actionBtn.addEventListener('click', () => {
+            runBulkQueue([item]);
+          });
+        }
+
+        right.appendChild(pill);
+        right.appendChild(actionBtn);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        return row;
+      }
+
+      function refreshVideoLibrary() {
+        const support = videoCache.getSupportStatus();
+        const catalog = videoCache.getCatalog();
+        if (!catalog.length) {
+          libPanel.hidden = true;
+          return;
+        }
+        libPanel.hidden = false;
+
+        if (!support.supported) {
+          if (libSummary) libSummary.textContent = support.message || 'Offline downloads unavailable on this connection.';
+          if (bulkAllBtn) bulkAllBtn.hidden = true;
+          if (bulkSelectedBtn) bulkSelectedBtn.hidden = true;
+          libList.innerHTML = '';
+          return;
+        }
+
+        if (bulkAllBtn) bulkAllBtn.hidden = false;
+        videoCache.verifyCatalog().then((entries) => {
+          catalogEntries = entries;
+          const downloadedCount = entries.filter((e) => e.status.downloaded).length;
+          if (libSummary) {
+            libSummary.textContent = `${downloadedCount} of ${entries.length} ${entries.length === 1 ? 'video' : 'videos'} saved offline`;
+          }
+          libList.innerHTML = '';
+          entries.forEach((entry) => {
+            if (entry.status.downloaded) selectedIds.delete(entry.item.id);
+            libList.appendChild(renderCatalogRow(entry));
+          });
+          updateBulkActionButtons();
+        });
+      }
+
+      function runBulkQueue(itemsToDownload) {
+        if (!itemsToDownload.length) return;
+        if (bulkOverall) bulkOverall.hidden = false;
+        updateBulkActionButtons();
+
+        videoCache.startBulkDownload(itemsToDownload, {
+          onQueueUpdate: (q) => {
+            const pct = q.total > 0 ? Math.round((q.completed / q.total) * 100) : 0;
+            if (bulkOverallLabel) bulkOverallLabel.textContent = `${q.completed} / ${q.total} completed`;
+            if (bulkOverallPercent) bulkOverallPercent.textContent = `${pct}%`;
+            if (bulkOverallFill) bulkOverallFill.style.width = `${pct}%`;
+
+            Object.keys(q.states).forEach((id) => {
+              const st = q.states[id];
+              const row = libList.querySelector(`.video-catalog-item[data-video-id="${id}"]`);
+              if (!row) return;
+              const pill = row.querySelector('[data-role="status-pill"]');
+              const progWrap = row.querySelector('.video-catalog-progress');
+              const progText = row.querySelector('[data-role="prog-text"]');
+
+              if (pill) {
+                pill.classList.remove('is-downloaded', 'is-failed');
+                if (st.status === 'downloaded') {
+                  pill.classList.add('is-downloaded');
+                  pill.textContent = 'Downloaded';
+                } else if (st.status === 'failed') {
+                  pill.classList.add('is-failed');
+                  pill.textContent = 'Failed';
+                } else if (st.status === 'downloading') {
+                  pill.textContent = 'Downloading';
+                } else if (st.status === 'cancelled') {
+                  pill.textContent = 'Cancelled';
+                } else {
+                  pill.textContent = 'Pending';
+                }
+              }
+
+              if (progWrap && st.status === 'failed' && st.error) {
+                progWrap.hidden = false;
+                if (progText) progText.textContent = st.error;
+              }
+            });
+
+            if (!q.running) {
+              setTimeout(() => {
+                if (bulkOverall) bulkOverall.hidden = true;
+                refreshVideoLibrary();
+              }, 400);
+            }
+            updateBulkActionButtons();
+          },
+          onItemProgress: (id, progress, overall) => {
+            const row = libList.querySelector(`.video-catalog-item[data-video-id="${id}"]`);
+            if (!row) return;
+            const progWrap = row.querySelector('.video-catalog-progress');
+            const progText = row.querySelector('[data-role="prog-text"]');
+            const progTrack = row.querySelector('.video-dl-track');
+            const progFill = row.querySelector('.video-dl-fill');
+
+            if (progWrap) progWrap.hidden = false;
+            const received = Number(progress.receivedBytes) || 0;
+            const total = Number(progress.totalBytes) || 0;
+            const indet = Boolean(progress.indeterminate) || total <= 0;
+            const sizeStr = total > 0
+              ? `${videoCache.formatBytes(received)} / ${videoCache.formatBytes(total)} (${progress.percent || 0}%)`
+              : videoCache.formatBytes(received);
+            if (progText) progText.textContent = `${sizeStr} · ${videoCache.formatSpeed(progress.speedBytesPerSec || 0)}`;
+            if (progTrack) progTrack.classList.toggle('is-indeterminate', indet);
+            if (progFill) progFill.style.width = indet ? '' : `${progress.percent || 0}%`;
+
+            if (overall && overall.total > 0 && !indet) {
+              const overallPct = Math.min(100, Math.round(((overall.completed + (progress.percent || 0) / 100) / overall.total) * 100));
+              if (bulkOverallPercent) bulkOverallPercent.textContent = `${overallPct}%`;
+              if (bulkOverallFill) bulkOverallFill.style.width = `${overallPct}%`;
+            }
+          }
+        });
+      }
+
+      if (bulkAllBtn) {
+        bulkAllBtn.addEventListener('click', () => {
+          const pending = catalogEntries.filter((e) => !e.status.downloaded).map((e) => e.item);
+          if (!pending.length) {
+            showToast('All videos are already downloaded.');
+            return;
+          }
+          runBulkQueue(pending);
+        });
+      }
+
+      if (bulkSelectedBtn) {
+        bulkSelectedBtn.addEventListener('click', () => {
+          const chosen = catalogEntries
+            .filter((e) => selectedIds.has(e.item.id) && !e.status.downloaded)
+            .map((e) => e.item);
+          if (chosen.length) runBulkQueue(chosen);
+        });
+      }
+
+      if (bulkCancelBtn) {
+        bulkCancelBtn.addEventListener('click', () => {
+          videoCache.cancelBulkDownload();
+        });
+      }
+
+      refreshVideoLibrary();
+    }
   }
 
   /**
@@ -1436,14 +1695,6 @@
   /**
    * Boot the application once DOM is ready
    */
-  function registerServiceWorker() {
-    if (typeof window !== 'undefined' && window.isSecureContext === false) return;
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
-      console.warn('[Nocturne] Service worker registration failed:', err);
-    });
-  }
-
   function initMobileLayoutOffsets() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     const rootEl = document.documentElement;
@@ -1479,7 +1730,6 @@
 
   function init() {
     initMotionPreference();
-    registerServiceWorker();
     initMobileLayoutOffsets();
     initAuthGate();
     initLanding();

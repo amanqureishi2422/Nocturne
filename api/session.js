@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
           role: 'owner',
           skipEmail: true,
           skipPassword: true,
-          offlineTicket: offlineTicket.issueOfflineTicket('owner')
+          offlineTicket: offlineTicket.issueOfflineTicket('owner', req.headers && req.headers.host)
         });
       }
 

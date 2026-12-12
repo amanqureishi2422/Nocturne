@@ -139,6 +139,18 @@
       return Promise.resolve({ valid: false, reason: 'invalid-claims' });
     }
 
+    if (typeof payload.aud !== 'string' || !payload.aud.trim()) {
+      return Promise.resolve({ valid: false, reason: 'missing-aud' });
+    }
+
+    if (
+      typeof root.location !== 'undefined' &&
+      root.location.host &&
+      String(payload.aud).toLowerCase() !== String(root.location.host).toLowerCase()
+    ) {
+      return Promise.resolve({ valid: false, reason: 'origin-mismatch' });
+    }
+
     var now = Date.now();
     var lastSeen = getLastSeenClock();
     if (lastSeen > 0 && now < lastSeen - MAX_CLOCK_ROLLBACK_MS) {

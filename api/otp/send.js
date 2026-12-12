@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
         {
           ok: true,
           ownerBypass: true,
-          offlineTicket: offlineTicket.issueOfflineTicket('owner')
+          offlineTicket: offlineTicket.issueOfflineTicket('owner', req.headers && req.headers.host)
         },
         { 'Set-Cookie': security.buildSessionCookie(signedToken, ttlSeconds, security.isSecureRequest(req)) }
       );

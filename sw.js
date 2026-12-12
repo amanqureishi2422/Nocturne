@@ -9,7 +9,7 @@
 
 'use strict';
 
-const SHELL_CACHE = 'nocturne-shell-v6';
+const SHELL_CACHE = 'nocturne-shell-v7';
 const VIDEO_CACHE = 'nocturne-videos-v1';
 
 const APP_SHELL_URLS = [
@@ -31,6 +31,7 @@ const APP_SHELL_URLS = [
   './js/harf-e-dil.js',
   './js/video-cache.js',
   './js/offline-auth.js',
+  './js/pwa-manager.js',
   './js/main.js',
   './assets/images/favicon.svg',
   './assets/images/icon-192.png',
@@ -60,6 +61,12 @@ self.addEventListener('activate', (event) => {
       );
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 function isAudioRequest(pathname) {

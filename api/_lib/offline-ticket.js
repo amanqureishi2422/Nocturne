@@ -44,7 +44,7 @@ function loadPrivateKey() {
   }
 }
 
-function issueOfflineTicket(role) {
+function issueOfflineTicket(role, host) {
   const privateKey = loadPrivateKey();
   if (!privateKey) return null;
 
@@ -52,6 +52,7 @@ function issueOfflineTicket(role) {
   const payload = {
     v: 1,
     role: role === 'owner' ? 'owner' : 'user',
+    aud: typeof host === 'string' && host.trim() ? host.trim().toLowerCase() : undefined,
     iat: now,
     exp: now + OFFLINE_TTL_MS,
     jti: crypto.randomBytes(16).toString('hex')

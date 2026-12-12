@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
           ok: true,
           role: 'owner',
           ownerBypass: true,
-          offlineTicket: offlineTicket.issueOfflineTicket('owner')
+          offlineTicket: offlineTicket.issueOfflineTicket('owner', req.headers && req.headers.host)
         },
         { 'Set-Cookie': security.buildSessionCookie(signedToken, ttlSeconds, security.isSecureRequest(req)) }
       );
@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
       ok: true,
       role: 'user',
       email: session.email,
-      offlineTicket: offlineTicket.issueOfflineTicket('user')
+      offlineTicket: offlineTicket.issueOfflineTicket('user', req.headers && req.headers.host)
     });
   } catch (err) {
     console.error('[Nocturne Auth] Password check error:', err.message);
